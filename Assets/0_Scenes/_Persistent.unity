@@ -245,6 +245,7 @@ Transform:
   - {fileID: 449509940}
   - {fileID: 2075880975}
   - {fileID: 187063972}
+  - {fileID: 703700537}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &403548662
@@ -290,6 +291,10 @@ MonoBehaviour:
   cam: {fileID: 449509939}
   playerInputHandler: {fileID: 2075880976}
   hoverText: {fileID: 0}
+  playerDetectionSource: {fileID: 0}
+  walkDetectionVolume: 0
+  crouchDetectionVolume: 0
+  sprintDetectionVolume: 0
   walkSpeed: 3
   sprintMultiplier: 1.5
   mouseSensitivity: 0.1
@@ -615,6 +620,54 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9455253704408a841837b63fa7848101, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SavingLoading
+--- !u!1 &703700536
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 703700537}
+  - component: {fileID: 703700538}
+  m_Layer: 0
+  m_Name: Player Detection
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &703700537
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 703700536}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 2.07341, y: 0.03899002, z: 1.32482}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 403548661}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &703700538
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 703700536}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6016810405e158b4f96b62bc506a4032, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  audioDetectionLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  radiusMultiplier: 1
 --- !u!1 &2075880974
 GameObject:
   m_ObjectHideFlags: 0

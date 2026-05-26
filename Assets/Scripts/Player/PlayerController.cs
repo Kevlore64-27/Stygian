@@ -11,6 +11,13 @@ public class PlayerController : MonoBehaviour, ISaveable
     [SerializeField] private Camera cam;
     [SerializeField] private PlayerInputHandler playerInputHandler;
     [SerializeField] private TMP_Text hoverText;
+    [SerializeField] private AudioDetectionSource playerDetectionSource;
+
+    [Header("Detection Parameters")]
+    [SerializeField] float walkDetectionVolume;
+    [SerializeField] float crouchDetectionVolume;
+    [SerializeField] float sprintDetectionVolume;
+
 
     [Header("Movement Parameters")]
     [SerializeField] private float walkSpeed = 3.0f;
@@ -52,7 +59,8 @@ public class PlayerController : MonoBehaviour, ISaveable
     private bool isCrouching = false;
 
     private Vector3 currentMovement;
-    private float currentSpeed;
+    private float currentSpeed; 
+    private float currentDetectionVolume;
     public Vector3 PlayerVelocity { get; private set; }
 
     private float verticalRotation;
@@ -89,6 +97,7 @@ public class PlayerController : MonoBehaviour, ISaveable
         targetHeight = standingHeight;
         initCamPos = cam.transform.localPosition;
         footstepCoroutine = StartCoroutine(PlayFootSteps());
+        currentDetectionVolume = walkDetectionVolume;
     }
 
     private void Update()
@@ -156,15 +165,18 @@ public class PlayerController : MonoBehaviour, ISaveable
         {
             isSprinting = true;
             currentSpeed = walkSpeed * sprintMultiplier;
+            currentDetectionVolume = sprintDetectionVolume;
         }
         else if (playerInputHandler.CrouchTriggered && !isSprinting)
         {
             currentSpeed = walkSpeed * crouchSpeedMultiplier;
+            currentDetectionVolume = crouchDetectionVolume;
         }
         else
         {
             isSprinting = false;
             currentSpeed = walkSpeed;
+            currentDetectionVolume = walkDetectionVolume;
         }
 
         var worldDir = CalculateWorldDirection();
@@ -253,6 +265,7 @@ public class PlayerController : MonoBehaviour, ISaveable
             if (playerInputHandler.MovementInput.magnitude > 0.1f)
             {
                 //AudioManager.Instance.PlaySfx(footStepSfx);
+                playerDetectionSource.EmitAudio(currentDetectionVolume);
             }
 
             if (isSprinting)
