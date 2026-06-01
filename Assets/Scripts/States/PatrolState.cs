@@ -4,6 +4,8 @@ public class PatrolState : FSMState
 {
     Enemy enemyAI;
 
+    Path currentPath;
+
     public PatrolState(Enemy enemyScript)
     {
         stateID = FSMStateID.Patrolling;
@@ -13,16 +15,50 @@ public class PatrolState : FSMState
 
     public override void EnterStateInit()
     {
-        // TODO: Handle Patrol value initilization
+        currentPath = enemyAI.patrolSlotManager.destinationPositions[enemyAI.currentPathSlot].GetComponent<Path>();
+        destPos = currentPath.pathPoints[enemyAI.currentPathIndex].transform.position;
     }
 
     public override void Reason(Transform player, Transform npc) 
-    { 
-        // TODO: Handle Path navigation
+    {
+        #region Path Navigation
+
+        destPos = currentPath.pathPoints[enemyAI.currentPathIndex].transform.position;
+
+        //reached pathpoint
+        if (IsInCurrentRange(npc, destPos, Mathf.RoundToInt(enemyAI.agent.stoppingDistance)))
+        {
+            for (int i = 0; i < currentPath.pathPoints.Count; i++)
+            {
+                if (i == enemyAI.currentPathIndex)
+                {
+                    if (currentPath.pathPoints[i].GetComponent<PathPoints>().isScanPoint)
+                    {
+                        enemyAI.PerformTransition(Transition.Scan);
+                        return;
+                    }
+                    else if (currentPath.pathPoints[i].GetComponent<PathPoints>().isEndPath)
+                        enemyAI.reversePath = true;
+                    else if (currentPath.pathPoints[i].GetComponent<PathPoints>().isStartPath)
+                        enemyAI.reversePath = false;
+
+
+                    if (enemyAI.reversePath)
+                        enemyAI.currentPathIndex--;
+                    else
+                        enemyAI.currentPathIndex++;
+
+                    destPos = currentPath.pathPoints[enemyAI.currentPathIndex].transform.position;
+                    break;
+                }
+            }
+        }
+
+        #endregion
     }
 
     public override void Act(Transform player, Transform npc)
     {
-        // TODO: implement path following
+        
     }
 }

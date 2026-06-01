@@ -5,9 +5,30 @@ using static UnityEngine.UI.Image;
 
 public class Enemy : AdvancedFSM, ISaveable
 {
+    [SerializeField] public float fear;
+    [SerializeField] public float seenPlayerFearIncrease;
+    [SerializeField] public float seenKnownPlayerFearDecrease;
+
+    [Header("References")]
     [SerializeField] private bool debugDraw;
     [SerializeField] private TMP_Text stateText;
-    private NavMeshAgent agent;
+
+    [Header("Slot Managers")]
+    [SerializeField] public SlotManager patrolSlotManager;
+    [SerializeField] public SlotManager huntSlotManager;
+
+    [HideInInspector] public NavMeshAgent agent;
+
+    [HideInInspector] public int currentPathSlot = -1;
+    [HideInInspector] public int currentHuntSlot = -1;
+    [HideInInspector] public int currentPathIndex = 0;
+    [HideInInspector] public bool reversePath = false;
+
+    [HideInInspector] public bool seenPlayer = false;
+    [HideInInspector] public bool seenEnemy = false;
+    [HideInInspector] public bool heardPlayer = false;
+    [HideInInspector] public bool heardMonster = false;
+    [HideInInspector] public bool playerIdentityKnown = false;
 
     private void Awake()
     {
@@ -43,6 +64,8 @@ public class Enemy : AdvancedFSM, ISaveable
 
         if (CurrentState.ID == FSMStateID.Patrolling)
             state = "PATROLLING";
+        else if (CurrentState.ID == FSMStateID.Scanning)
+            state = "Scanning";
         else if (CurrentState.ID == FSMStateID.InvestigatingSound)
             state = "INVESTIGATING NOISE";
         else if (CurrentState.ID == FSMStateID.InvestigatingVisual)
@@ -71,7 +94,8 @@ public class Enemy : AdvancedFSM, ISaveable
 
         PatrolState patrolState = new PatrolState(this);
         patrolState.AddTransition(Transition.HearsNoise, FSMStateID.InvestigatingSound);
-
+        patrolState.AddTransition(Transition.SeesMovement, FSMStateID.InvestigatingVisual);
+        patrolState.AddTransition(Transition.Scan, FSMStateID.Scanning);
 
     }
     #endregion
