@@ -20,7 +20,7 @@ public class SlotManager : MonoBehaviour
     private void Initialize()
     {
         slotsAroundObject = new List<GameObject>();
-        for (int i = 0; i < slotsAroundObject.Count; i++)
+        for (int i = 0; i < destinationPositions.Count; i++)
         {
             slotsAroundObject.Add(null);
         }

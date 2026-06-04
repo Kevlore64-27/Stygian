@@ -130,9 +130,9 @@ GameObject:
   - component: {fileID: 187063972}
   - component: {fileID: 187063975}
   - component: {fileID: 187063974}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: PlayerBody
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -222,7 +222,7 @@ GameObject:
   - component: {fileID: 403548666}
   - component: {fileID: 403548662}
   - component: {fileID: 403548663}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -430,8 +430,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 449509937}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.507, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.50699997, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -630,7 +630,7 @@ GameObject:
   m_Component:
   - component: {fileID: 703700537}
   - component: {fileID: 703700538}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Player Detection
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -678,7 +678,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2075880975}
   - component: {fileID: 2075880976}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: PlayerInputHandler
   m_TagString: Untagged
   m_Icon: {fileID: 0}

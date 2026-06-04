@@ -1,17 +1,20 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
-using static UnityEngine.UI.Image;
 
 public class Enemy : AdvancedFSM, ISaveable
 {
+    [Header("Fear")]
     [SerializeField] public float fear;
-    [SerializeField] public float seenPlayerFearIncrease;
-    [SerializeField] public float seenKnownPlayerFearDecrease;
+    [SerializeField] [Range(0, 100)] public int fearThreshholdLow;
+    [SerializeField] [Range(0, 100)] public int fearThreshholdHigh;
+    [SerializeField] public float seenPlayerFearChange;
+    [SerializeField] public float seenKnownPlayerFearChange;
 
     [Header("References")]
     [SerializeField] private bool debugDraw;
     [SerializeField] private TMP_Text stateText;
+    [SerializeField] public GameObject viewCone;
 
     [Header("Slot Managers")]
     [SerializeField] public SlotManager patrolSlotManager;
@@ -19,8 +22,9 @@ public class Enemy : AdvancedFSM, ISaveable
 
     [HideInInspector] public NavMeshAgent agent;
 
-    [HideInInspector] public int currentPathSlot = -1;
-    [HideInInspector] public int currentHuntSlot = -1;
+
+    [HideInInspector] public int currentPathSlot = 0;
+    [HideInInspector] public int currentHuntSlot = 0;
     [HideInInspector] public int currentPathIndex = 0;
     [HideInInspector] public bool reversePath = false;
 
@@ -65,7 +69,7 @@ public class Enemy : AdvancedFSM, ISaveable
         if (CurrentState.ID == FSMStateID.Patrolling)
             state = "PATROLLING";
         else if (CurrentState.ID == FSMStateID.Scanning)
-            state = "Scanning";
+            state = "SCANNING";
         else if (CurrentState.ID == FSMStateID.InvestigatingSound)
             state = "INVESTIGATING NOISE";
         else if (CurrentState.ID == FSMStateID.InvestigatingVisual)
@@ -93,10 +97,19 @@ public class Enemy : AdvancedFSM, ISaveable
         //TODO: Implement other states
 
         PatrolState patrolState = new PatrolState(this);
+        patrolState.AddTransition(Transition.Scan, FSMStateID.Scanning);
         patrolState.AddTransition(Transition.HearsNoise, FSMStateID.InvestigatingSound);
         patrolState.AddTransition(Transition.SeesMovement, FSMStateID.InvestigatingVisual);
-        patrolState.AddTransition(Transition.Scan, FSMStateID.Scanning);
 
+        ScanState scanState = new ScanState(this);
+        scanState.AddTransition(Transition.ContinuePatrol, FSMStateID.Patrolling);
+
+        ReturnState returnState = new ReturnState(this);
+        returnState.AddTransition(Transition.ContinuePatrol, FSMStateID.Patrolling);
+
+        AddFSMState(returnState);
+        AddFSMState(patrolState);
+        AddFSMState(scanState);
     }
     #endregion
 

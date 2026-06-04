@@ -5,6 +5,7 @@ public enum Transition
 {
     None = 0,
     Scan,
+    ContinuePatrol,
     HearsNoise,
     SeesMovement,
     FoundNothing,

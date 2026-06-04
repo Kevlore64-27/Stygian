@@ -265,7 +265,7 @@ public class PlayerController : MonoBehaviour, ISaveable
             if (playerInputHandler.MovementInput.magnitude > 0.1f)
             {
                 //AudioManager.Instance.PlaySfx(footStepSfx);
-                playerDetectionSource.EmitAudio(currentDetectionVolume);
+                //playerDetectionSource.EmitAudio(currentDetectionVolume);
             }
 
             if (isSprinting)
