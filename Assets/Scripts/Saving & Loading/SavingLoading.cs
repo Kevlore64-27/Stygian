@@ -28,6 +28,7 @@ public class SavingLoading : MonoBehaviour
     // writes save data to disk
     private void SaveFile(object state)
     {
+
         using (var stream = File.Open(SavePath, FileMode.Create))
         {
             var formatter = new BinaryFormatter();
@@ -46,6 +47,7 @@ public class SavingLoading : MonoBehaviour
         using (var stream = File.Open(SavePath, FileMode.Open))
         {
             var formatter = new BinaryFormatter();
+            stream.Position = 0;
             return (Dictionary<string, object>)formatter.Deserialize(stream);
         }
     }

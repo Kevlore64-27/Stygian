@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
@@ -119,17 +120,56 @@ public class Enemy : AdvancedFSM, ISaveable
         return new SaveData
         {
 
+            fear = fear,
+
+            currentPathSlot = currentPathSlot,
+            currentHuntSlot = currentHuntSlot,
+            currentPathIndex = currentPathIndex,
+            reversePath = reversePath,
+
+            seenPlayer = seenPlayer,
+            seenEnemy = seenEnemy,
+            heardPlayer = heardPlayer,
+            heardMonster = heardMonster,
+            playerIdentityKnown = playerIdentityKnown,
+
         };
     }
 
     public void RestoreState(object state)
     {
-        
+        var saveData = (SaveData)state;
+
+
+        fear = saveData.fear;
+
+        currentPathSlot = saveData.currentPathSlot;
+        currentHuntSlot = saveData.currentHuntSlot;
+        currentPathIndex = saveData.currentPathIndex;
+        reversePath = saveData.reversePath;
+
+        seenPlayer = saveData.seenPlayer;
+        seenEnemy = saveData.seenEnemy;
+        heardPlayer = saveData.heardPlayer;
+        heardMonster = saveData.heardMonster;
+        playerIdentityKnown = saveData.playerIdentityKnown;
     }
 
+    [Serializable]
     struct SaveData
     {
+        public float fear;
 
+        public int currentPathSlot;
+        public int currentHuntSlot;
+        public int currentPathIndex;
+        public bool reversePath;
+
+        public bool seenPlayer;
+        public bool seenEnemy;
+        public bool heardPlayer;
+        public bool heardMonster;
+        public bool playerIdentityKnown;
     }
     #endregion
 }

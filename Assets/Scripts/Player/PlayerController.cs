@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using TMPro;
 using Unity.VisualScripting;
@@ -129,9 +130,11 @@ public class PlayerController : MonoBehaviour, ISaveable
         if (Physics.Raycast(ray, out RaycastHit hit, hoverDistance, hoverLayer))
         {
             // TODO: handle hoverables here
+            hoverText.text = hit.collider.gameObject.name;
         }
+        else
+            hoverText.text = "";
 
-        hoverText.text = "";
     }
 
     private Vector3 CalculateWorldDirection()
@@ -227,7 +230,7 @@ public class PlayerController : MonoBehaviour, ISaveable
 
     private void HandleCrouch()
     {
-        if (playerInputHandler.CrouchTriggered && !isActiveAndEnabled)
+        if (playerInputHandler.CrouchTriggered && !isSprinting)
         {
             isCrouching = true;
             targetHeight = crouchHeight;
@@ -289,6 +292,14 @@ public class PlayerController : MonoBehaviour, ISaveable
     {
         return new SaveData
         {
+            posX = gameObject.transform.position.x,
+            posY = gameObject.transform.position.y,
+            posZ = gameObject.transform.position.z,
+
+            rotX = gameObject.transform.rotation.x,
+            rotY = gameObject.transform.rotation.y,
+            rotZ = gameObject.transform.rotation.z,
+            rotW = gameObject.transform.rotation.w
 
         };
     }
@@ -297,12 +308,16 @@ public class PlayerController : MonoBehaviour, ISaveable
     {
         var saveData = (SaveData)state;
 
+        gameObject.transform.position = new Vector3(saveData.posX, saveData.posY, saveData.posZ);
+        gameObject.transform.rotation = new Quaternion(saveData.rotX, saveData.rotY, saveData.rotZ, saveData.rotW);
 
     }
 
+    [Serializable]
     struct SaveData
     {
-
+        public float posX, posY, posZ;
+        public float rotX, rotY, rotZ, rotW;
     }
 
 #endregion
