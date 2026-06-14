@@ -5,6 +5,7 @@ using UnityEngine.AI;
 
 public class Enemy : AdvancedFSM, ISaveable
 {
+
     [Header("Fear")]
     [SerializeField] public float fear;
     [SerializeField] [Range(0, 100)] public int fearThreshholdLow;
@@ -133,6 +134,16 @@ public class Enemy : AdvancedFSM, ISaveable
             heardMonster = heardMonster,
             playerIdentityKnown = playerIdentityKnown,
 
+
+            posX = gameObject.transform.position.x,
+            posY = gameObject.transform.position.y,
+            posZ = gameObject.transform.position.z,
+
+            rotX = gameObject.transform.rotation.x,
+            rotY = gameObject.transform.rotation.y,
+            rotZ = gameObject.transform.rotation.z,
+            rotW = gameObject.transform.rotation.w
+
         };
     }
 
@@ -140,6 +151,7 @@ public class Enemy : AdvancedFSM, ISaveable
     {
         var saveData = (SaveData)state;
 
+        GetComponent<Collider>().enabled = false;
 
         fear = saveData.fear;
 
@@ -153,11 +165,21 @@ public class Enemy : AdvancedFSM, ISaveable
         heardPlayer = saveData.heardPlayer;
         heardMonster = saveData.heardMonster;
         playerIdentityKnown = saveData.playerIdentityKnown;
+
+
+        gameObject.transform.position = new Vector3(saveData.posX, saveData.posY, saveData.posZ);
+        gameObject.transform.rotation = new Quaternion(saveData.rotX, saveData.rotY, saveData.rotZ, saveData.rotW);
+
+        GetComponent<Collider>().enabled = true;
     }
 
     [Serializable]
     struct SaveData
     {
+
+        public float posX, posY, posZ;
+        public float rotX, rotY, rotZ, rotW;
+
         public float fear;
 
         public int currentPathSlot;

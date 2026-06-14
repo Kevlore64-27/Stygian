@@ -308,9 +308,10 @@ public class PlayerController : MonoBehaviour, ISaveable
     {
         var saveData = (SaveData)state;
 
+        characterController.enabled = false;
         gameObject.transform.position = new Vector3(saveData.posX, saveData.posY, saveData.posZ);
         gameObject.transform.rotation = new Quaternion(saveData.rotX, saveData.rotY, saveData.rotZ, saveData.rotW);
-
+        characterController.enabled = true;
     }
 
     [Serializable]

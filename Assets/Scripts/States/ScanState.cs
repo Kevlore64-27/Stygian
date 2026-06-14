@@ -1,57 +1,92 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class ScanState : FSMState
 {
+    const float SYMETRICAL_SCAN_ANGLE = 45;
     bool doScan = true;
-    float scanTimer = 0;
-    Quaternion leftMax;
-    Quaternion rightMax;
 
+    Coroutine scanCoroutine;
     Enemy enemyAI;
 
     public ScanState(Enemy enemyScript)
     {
         stateID = FSMStateID.Scanning;
 
+        curRotSpeed = 4.0f;
+
         enemyAI = enemyScript;
     }
 
     public override void EnterStateInit()
     {
-        scanTimer = 0;
+        try
+        {
+            enemyAI.StopCoroutine(scanCoroutine);
+        }
+        catch { }
 
-        Quaternion centered = Quaternion.LookRotation(enemyAI.agent.transform.forward);
-        leftMax = Quaternion.LookRotation(centered * new Vector3(0.5f, 0, 0.5f));
-        rightMax = Quaternion.LookRotation(centered * new Vector3(-0.5f, 0, -0.5f));
+        scanCoroutine = null;
+
     }
 
     public override void Reason(Transform player, Transform npc)
     {
+        Debug.LogWarning("TODO: allow states to notice player and enemies");
     }
 
     public override void Act(Transform player, Transform npc)
     {
-        if (doScan)
+        if (doScan && scanCoroutine == null)
         {
-            scanTimer += Time.deltaTime;
 
-            enemyAI.viewCone.transform.rotation = Quaternion.Slerp(npc.rotation, leftMax, Time.deltaTime * curRotSpeed);
-
-            if (scanTimer > 2)
-                enemyAI.viewCone.transform.rotation = Quaternion.Slerp(npc.rotation, rightMax, Time.deltaTime * curRotSpeed);
-
-            if (scanTimer > 4)
-                doScan = false;
+            scanCoroutine = enemyAI.StartCoroutine(rotateScan());
         }
-        else
+        else if (doScan == false)
         {
             if (enemyAI.reversePath)
                 enemyAI.currentPathIndex--;
             else
                 enemyAI.currentPathIndex++;
             doScan = true;
+            enemyAI.StopCoroutine(scanCoroutine);
+            scanCoroutine = null;
             enemyAI.PerformTransition(Transition.ContinuePatrol);
         }
+    }
+
+    IEnumerator rotateScan()
+    {
+        Transform toRotate = enemyAI.viewCone.transform;
+        Quaternion targetRotation = Quaternion.identity;
+
+        targetRotation = Quaternion.Euler(0, -SYMETRICAL_SCAN_ANGLE, 0) * enemyAI.viewCone.transform.rotation;
+        while (Quaternion.Angle(enemyAI.viewCone.transform.rotation, targetRotation) > 0.01f)
+        {
+            toRotate.rotation = Quaternion.RotateTowards(toRotate.rotation, targetRotation, curRotSpeed);
+            yield return null;
+        }
+        yield return new WaitForSeconds(2);
+
+
+        targetRotation = Quaternion.Euler(0, SYMETRICAL_SCAN_ANGLE * 2, 0) * enemyAI.viewCone.transform.rotation;
+        while (Quaternion.Angle(enemyAI.viewCone.transform.rotation, targetRotation) > 0.01f)
+        {
+            toRotate.rotation = Quaternion.RotateTowards(toRotate.rotation, targetRotation, curRotSpeed);
+            yield return null;
+        }
+        yield return new WaitForSeconds(2);
+
+
+        targetRotation = Quaternion.Euler(0, -SYMETRICAL_SCAN_ANGLE, 0) * enemyAI.viewCone.transform.rotation;
+        while (Quaternion.Angle(enemyAI.viewCone.transform.rotation, targetRotation) > 0.01f)
+        {
+            toRotate.rotation = Quaternion.RotateTowards(toRotate.rotation, targetRotation, curRotSpeed);
+            yield return null;
+        }
+        yield return new WaitForSeconds(2);
+        doScan = false;
     }
 
 }

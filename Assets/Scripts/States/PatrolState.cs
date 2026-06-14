@@ -49,7 +49,6 @@ public class PatrolState : FSMState
                         enemyAI.currentPathIndex++;
 
                     destPos = currentPath.pathPoints[enemyAI.currentPathIndex].transform.position;
-                    enemyAI.agent.destination = destPos;
                     break;
                 }
             }
@@ -60,6 +59,6 @@ public class PatrolState : FSMState
 
     public override void Act(Transform player, Transform npc)
     {
-        
+        enemyAI.agent.destination = destPos;
     }
 }
