@@ -11,7 +11,11 @@ public class Enemy : AdvancedFSM, ISaveable
     [SerializeField] [Range(0, 100)] public int fearThreshholdLow;
     [SerializeField] [Range(0, 100)] public int fearThreshholdHigh;
     [SerializeField] public float seenPlayerFearChange;
+    [SerializeField] public float heardNoiseFearChange;
     [SerializeField] public float seenKnownPlayerFearChange;
+
+    [Header("AudioDetection")]
+    [SerializeField] protected LayerMask audioBlockedBy;
 
     [Header("References")]
     [SerializeField] private bool debugDraw;
@@ -94,7 +98,7 @@ public class Enemy : AdvancedFSM, ISaveable
         return state;
     }
 
-    private void ConstructFSM()
+    protected virtual void ConstructFSM()
     {
         //TODO: Implement other states
 

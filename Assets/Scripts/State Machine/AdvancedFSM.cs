@@ -16,7 +16,8 @@ public enum Transition
     EnemyHeard,
     EnemySeen,
     EnemyReached,
-    EnemyOutOfRange
+    EnemyOutOfRange,
+    Flee
 }
 
 public enum FSMStateID
