@@ -1,16 +1,19 @@
 using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.UIElements;
 
 public class Enemy : AdvancedFSM, ISaveable
 {
+
 
     [Header("Fear")]
     [SerializeField] public float fear;
     [SerializeField] [Range(0, 100)] public int fearThreshholdLow;
     [SerializeField] [Range(0, 100)] public int fearThreshholdHigh;
-    [SerializeField] public float seenPlayerFearChange;
+    [SerializeField] public float seenMovementFearChange;
     [SerializeField] public float heardNoiseFearChange;
     [SerializeField] public float seenKnownPlayerFearChange;
 
@@ -25,12 +28,14 @@ public class Enemy : AdvancedFSM, ISaveable
     [Header("Slot Managers")]
     [SerializeField] public SlotManager patrolSlotManager;
     [SerializeField] public SlotManager huntSlotManager;
+    [SerializeField] public SlotManager investigateSlotManager;
 
     [HideInInspector] public NavMeshAgent agent;
-
+    [HideInInspector] public GameObject investigateTarget;
 
     [HideInInspector] public int currentPathSlot = 0;
     [HideInInspector] public int currentHuntSlot = 0;
+    [HideInInspector] public int currentInvestSlot = 0;
     [HideInInspector] public int currentPathIndex = 0;
     [HideInInspector] public bool reversePath = false;
 
@@ -39,6 +44,8 @@ public class Enemy : AdvancedFSM, ISaveable
     [HideInInspector] public bool heardPlayer = false;
     [HideInInspector] public bool heardMonster = false;
     [HideInInspector] public bool playerIdentityKnown = false;
+
+    [HideInInspector] public Coroutine rotateCoroutine = null;
 
     private void Awake()
     {
@@ -52,6 +59,36 @@ public class Enemy : AdvancedFSM, ISaveable
         ConstructFSM();
     }
 
+    public IEnumerator rotateHeadToCenter()
+    {
+        Quaternion targetRotation;
+        targetRotation = Quaternion.Euler(0, agent.transform.forward.y, 0) * viewCone.transform.rotation;
+
+        Debug.LogWarning("Rotating Head to Center");
+
+        while (Quaternion.Angle(viewCone.transform.rotation, targetRotation) > 0.01f)
+        {
+            viewCone.transform.rotation = Quaternion.RotateTowards(viewCone.transform.rotation, targetRotation, 5.0f);
+            yield return null;
+        }
+    }
+    public IEnumerator rotateHeadToTarget(Vector3 targetPos)
+    {
+        Vector3 targetDir = viewCone.transform.position - targetPos;
+        Quaternion targetRotation;
+        targetRotation = Quaternion.Euler(targetDir) * viewCone.transform.rotation;
+
+        Debug.LogWarning("Rotating Head to Target");
+
+        while (Quaternion.Angle(viewCone.transform.rotation, targetRotation) > 0.01f)
+        {
+            viewCone.transform.rotation = Quaternion.RotateTowards(viewCone.transform.rotation, targetRotation, 5.0f);
+            yield return null;
+        }
+    }
+
+    #region StateMachine
+
     protected override void FSMUpdate()
     {
         //if (CurrentState.ID == FSMStateID.Dead) return;
@@ -64,9 +101,6 @@ public class Enemy : AdvancedFSM, ISaveable
             Debug.DrawRay(transform.position, transform.forward * 5.0f, Color.red);
         }
     }
-
-
-    #region StateMachine
 
     private string GetStateString()
     {

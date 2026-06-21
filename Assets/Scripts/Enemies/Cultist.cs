@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class CultistAI : Enemy
 {
-    public void AudioDetect(Vector3 audioPos)
+    public void AudioDetect(Vector3 audioPos, GameObject source)
     {
         Vector3 audioDirection = viewCone.gameObject.transform.position - audioPos;
         float audioDistance = audioDirection.magnitude;
@@ -14,9 +14,22 @@ public class CultistAI : Enemy
                 //getting here means there is a clear line of sight to the audio source
                 if(fear < fearThreshholdHigh)
                 {
-                    fear += heardNoiseFearChange;
+                    investigateTarget = source;
+
+                    if (currentInvestSlot != -1)
+                        investigateSlotManager.ReleaseSlot(currentInvestSlot, gameObject);
+
+                    currentInvestSlot = investigateSlotManager.ReserveSpecificSlot(gameObject, investigateTarget);
+
+                    if(CurrentState.ID != FSMStateID.InvestigatingSound)
+                    {
+                        fear += heardNoiseFearChange;
+                        PerformTransition(Transition.HearsNoise);
+                    }
                 }
-                PerformTransition(Transition.HearsNoise);
+                else if(fear > fearThreshholdHigh)
+                    PerformTransition(Transition.Flee);
+                
             }
         }
     }
@@ -33,9 +46,14 @@ public class CultistAI : Enemy
 
         ScanState scanState = new ScanState(this);
         scanState.AddTransition(Transition.ContinuePatrol, FSMStateID.Patrolling);
+        patrolState.AddTransition(Transition.HearsNoise, FSMStateID.InvestigatingSound);
+        patrolState.AddTransition(Transition.SeesMovement, FSMStateID.InvestigatingVisual);
 
         ReturnState returnState = new ReturnState(this);
         returnState.AddTransition(Transition.ContinuePatrol, FSMStateID.Patrolling);
+
+        SearchAudioState searchAudioState = new SearchAudioState(this);
+        searchAudioState.AddTransition(Transition.FoundNothing, FSMStateID.Returning);
 
         AddFSMState(returnState);
         AddFSMState(patrolState);

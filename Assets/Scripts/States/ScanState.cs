@@ -7,7 +7,7 @@ public class ScanState : FSMState
     const float SYMETRICAL_SCAN_ANGLE = 45;
     bool doScan = true;
 
-    Coroutine scanCoroutine;
+    public Coroutine rotateCoroutine;
     Enemy enemyAI;
 
     public ScanState(Enemy enemyScript)
@@ -23,11 +23,10 @@ public class ScanState : FSMState
     {
         try
         {
-            enemyAI.StopCoroutine(scanCoroutine);
+            enemyAI.StopCoroutine(rotateCoroutine);
         }
         catch { }
-
-        scanCoroutine = null;
+        enemyAI.rotateCoroutine = null;
 
     }
 
@@ -38,10 +37,10 @@ public class ScanState : FSMState
 
     public override void Act(Transform player, Transform npc)
     {
-        if (doScan && scanCoroutine == null)
+        if (doScan && enemyAI.rotateCoroutine == null)
         {
 
-            scanCoroutine = enemyAI.StartCoroutine(rotateScan());
+            enemyAI.rotateCoroutine = enemyAI.StartCoroutine(rotateScan());
         }
         else if (doScan == false)
         {
@@ -50,8 +49,10 @@ public class ScanState : FSMState
             else
                 enemyAI.currentPathIndex++;
             doScan = true;
-            enemyAI.StopCoroutine(scanCoroutine);
-            scanCoroutine = null;
+            enemyAI.StopCoroutine(enemyAI.rotateCoroutine);
+            enemyAI.rotateCoroutine = null;
+
+            enemyAI.rotateCoroutine = enemyAI.StartCoroutine(enemyAI.rotateHeadToCenter());
             enemyAI.PerformTransition(Transition.ContinuePatrol);
         }
     }

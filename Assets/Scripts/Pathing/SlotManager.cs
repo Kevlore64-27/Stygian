@@ -7,10 +7,13 @@ public class SlotManager : MonoBehaviour
 {
     private Color[] slotColours = new Color[] { Color.green, Color.blue, Color.red, Color.yellow, Color.white, Color.black };
 
-    private List<GameObject> slotsAroundObject;
+    [SerializeField] private List<GameObject> slotsAroundObject;
     public List<GameObject> destinationPositions;
+    public Dictionary<GameObject, GameObject> destinationOccupants;    //key: destinationPositions | value: slotsAroundObject
+                                                                        
 
     public float distance = 4.0f;
+  //public bool removeAfterRelease = false;
 
     private void Awake()
     {
@@ -20,10 +23,40 @@ public class SlotManager : MonoBehaviour
     private void Initialize()
     {
         slotsAroundObject = new List<GameObject>();
+        destinationOccupants = new Dictionary<GameObject, GameObject>();
         for (int i = 0; i < destinationPositions.Count; i++)
         {
             slotsAroundObject.Add(null);
         }
+    }
+
+    public void AddNewSlot(GameObject objectToBeAdded)
+    {
+        destinationPositions.Add(objectToBeAdded);
+        slotsAroundObject.Add(null);
+    }
+
+    public void RemoveSlot(GameObject objectToBeRemoved, int slotIndex = -1, GameObject slotHolder = null)
+    {
+        if (slotHolder == null)
+        {
+            if (destinationOccupants.TryGetValue(objectToBeRemoved, out GameObject foundOccupant))
+                slotHolder = foundOccupant;
+            else
+                slotHolder = null;
+        }
+
+        if (slotIndex == -1 && slotHolder != null)
+        {
+            for (int i = 0; i < slotsAroundObject.Count; i++)
+                if (slotsAroundObject[i] == slotHolder)
+                        slotIndex = i;
+        }
+
+        if (slotHolder != null && slotIndex != -1) 
+            ReleaseSlot(slotIndex, slotHolder);             //if the slot is occupied, release it before removing it
+        slotsAroundObject.Remove(null);
+        destinationPositions.Remove(objectToBeRemoved);
     }
 
     public Vector3 GetSlotPosition(int slotIndex)
@@ -35,7 +68,29 @@ public class SlotManager : MonoBehaviour
         return new Vector3(0,0,0);
     }
 
-    public int ReserveSlotAroundObject(GameObject qAgent)
+    public int ReserveSpecificSlot(GameObject qAgent, GameObject targetObject)
+    {
+        if (qAgent == null || targetObject == null) { return -1; }
+
+        int slotIndex = -1;
+        for (int i = 0;i < destinationPositions.Count; i++)
+        {
+            if (destinationPositions[i] == targetObject)
+            {
+                slotIndex = i;
+            }
+        }
+
+        if (slotIndex != -1)
+        {
+            slotsAroundObject[slotIndex] = qAgent;
+            destinationOccupants.Add(destinationPositions[slotIndex], qAgent);
+        }
+
+        return slotIndex;
+    }
+
+    public int ReserveClosestSlot(GameObject qAgent)
     {
         if (qAgent == null) { return -1; }
 
@@ -55,9 +110,11 @@ public class SlotManager : MonoBehaviour
                 }
             }
         }
+
         if (slotIndex != -1)
         {
             slotsAroundObject[slotIndex] = qAgent;
+            destinationOccupants.Add(destinationPositions[slotIndex], qAgent);
         }
 
         return slotIndex;
@@ -83,6 +140,7 @@ public class SlotManager : MonoBehaviour
             if (go == slotsAroundObject[slotIndex])
             {
                 slotsAroundObject[slotIndex] = null;
+                destinationOccupants.Remove(slotsAroundObject[slotIndex]);
             }
         }
     }

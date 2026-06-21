@@ -5,6 +5,9 @@ TagManager:
   serializedVersion: 3
   tags:
   - Cultist
+  - Patrol Slot Manager
+  - Hunt Slot Manager
+  - Investigate Slot Manager
   layers:
   - Default
   - TransparentFX

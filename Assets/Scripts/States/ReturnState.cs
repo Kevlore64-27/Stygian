@@ -15,10 +15,11 @@ public class ReturnState : FSMState
     public override void EnterStateInit()
     {
         enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathIndex, enemyAI.gameObject);
+        enemyAI.investigateSlotManager.ReleaseSlot(enemyAI.currentPathIndex, enemyAI.gameObject);
         enemyAI.huntSlotManager.ReleaseSlot(enemyAI.currentHuntSlot,enemyAI.gameObject);
         enemyAI.currentPathIndex = 0;
 
-        enemyAI.currentPathSlot = enemyAI.patrolSlotManager.ReserveSlotAroundObject(enemyAI.gameObject);
+        enemyAI.currentPathSlot = enemyAI.patrolSlotManager.ReserveClosestSlot(enemyAI.gameObject);
         if (enemyAI.currentPathSlot != -1)
             destPos = enemyAI.patrolSlotManager.GetSlotPosition(enemyAI.currentPathIndex); 
         
@@ -27,7 +28,7 @@ public class ReturnState : FSMState
     public override void Reason(Transform player, Transform npc)
     {
         if (enemyAI.currentPathSlot == -1)
-            enemyAI.currentPathSlot = enemyAI.patrolSlotManager.ReserveSlotAroundObject(enemyAI.gameObject);
+            enemyAI.currentPathSlot = enemyAI.patrolSlotManager.ReserveClosestSlot(enemyAI.gameObject);
 
         #region Path Aquisition
 

@@ -370,7 +370,7 @@ GameObject:
   - component: {fileID: 207384442}
   m_Layer: 0
   m_Name: PatrolSlotManager
-  m_TagString: Untagged
+  m_TagString: Patrol Slot Manager
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -387,6 +387,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f05161cf3c2230d48995c21922590d94, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SlotManager
+  slotsAroundObject: []
   destinationPositions:
   - {fileID: 1117607503}
   distance: 4
@@ -783,6 +784,53 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 5, y: 1}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &587547753
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 587547755}
+  - component: {fileID: 587547754}
+  m_Layer: 0
+  m_Name: InvestigationSlotManager
+  m_TagString: Investigate Slot Manager
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &587547754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 587547753}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f05161cf3c2230d48995c21922590d94, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlotManager
+  slotsAroundObject: []
+  destinationPositions: []
+  distance: 4
+--- !u!4 &587547755
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 587547753}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.38374, y: 1.13105, z: -0.11294}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &658287517
 GameObject:
   m_ObjectHideFlags: 0
@@ -811,8 +859,8 @@ Transform:
   m_GameObject: {fileID: 658287517}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.38268343, z: 0, w: 0.92387956}
-  m_LocalPosition: {x: 0, y: 0, z: 1}
-  m_LocalScale: {x: 1, y: 0.5, z: 1}
+  m_LocalPosition: {x: 0.0599, y: 0, z: 3.0463}
+  m_LocalScale: {x: 4, y: 0.5, z: 4}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 354300440}
@@ -1139,7 +1187,7 @@ MonoBehaviour:
   m_Center: {x: 0, y: 2, z: 0}
   m_LayerMask:
     serializedVersion: 2
-    m_Bits: 311
+    m_Bits: 55
   m_UseGeometry: 0
   m_DefaultArea: 0
   m_GenerateLinks: 0
@@ -1150,7 +1198,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: c182429af7447bb418e51268e479cdc0, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 4623b7dd444a7ad48aa2c5a88c64d091, type: 2}
   m_BuildHeightMesh: 0
 --- !u!1 &1117607503
 GameObject:
@@ -1667,16 +1715,23 @@ MonoBehaviour:
   fear: 0
   fearThreshholdLow: 25
   fearThreshholdHigh: 75
-  seenPlayerFearChange: 0
-  seenKnownPlayerFearChange: 0
+  seenMovementFearChange: 40
+  heardNoiseFearChange: 10
+  seenKnownPlayerFearChange: 75
+  audioBlockedBy:
+    serializedVersion: 2
+    m_Bits: 0
   debugDraw: 1
   stateText: {fileID: 558541011}
   viewCone: {fileID: 354300439}
   patrolSlotManager: {fileID: 207384442}
   huntSlotManager: {fileID: 0}
+  investigateSlotManager: {fileID: 0}
   agent: {fileID: 0}
+  investigateTarget: {fileID: 0}
   currentPathSlot: -1
   currentHuntSlot: -1
+  currentInvestSlot: 0
   currentPathIndex: 0
   reversePath: 0
   seenPlayer: 0
@@ -1923,6 +1978,7 @@ SceneRoots:
   - {fileID: 1056570734}
   - {fileID: 1774906572}
   - {fileID: 207384443}
+  - {fileID: 587547755}
   - {fileID: 215094147}
   - {fileID: 932431209}
   - {fileID: 1463793446}

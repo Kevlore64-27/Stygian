@@ -18,7 +18,7 @@ public class PlayerController : MonoBehaviour, ISaveable
     [SerializeField] float walkDetectionVolume;
     [SerializeField] float crouchDetectionVolume;
     [SerializeField] float sprintDetectionVolume;
-
+    [SerializeField] GameObject footstepAudioPrefab;
 
     [Header("Movement Parameters")]
     [SerializeField] private float walkSpeed = 3.0f;
@@ -268,7 +268,9 @@ public class PlayerController : MonoBehaviour, ISaveable
             if (playerInputHandler.MovementInput.magnitude > 0.1f)
             {
                 //AudioManager.Instance.PlaySfx(footStepSfx);
-                //playerDetectionSource.EmitAudio(currentDetectionVolume);
+                AudioDetectionSource footstepAudio = Instantiate(footstepAudioPrefab, gameObject.transform.position, Quaternion.identity).GetComponent<AudioDetectionSource>();
+                footstepAudio.EmitAudio(currentDetectionVolume);
+                footstepAudio.parentCreatureTag = gameObject.tag;
             }
 
             if (isSprinting)
