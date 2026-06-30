@@ -53,9 +53,9 @@ public class SlotManager : MonoBehaviour
                         slotIndex = i;
         }
 
-        if (slotHolder != null && slotIndex != -1) 
+        if (slotHolder != null || slotIndex != -1) 
             ReleaseSlot(slotIndex, slotHolder);             //if the slot is occupied, release it before removing it
-        slotsAroundObject.Remove(null);
+        slotsAroundObject.Remove(slotHolder);
         destinationPositions.Remove(objectToBeRemoved);
     }
 

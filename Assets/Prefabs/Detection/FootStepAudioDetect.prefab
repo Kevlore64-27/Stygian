@@ -50,7 +50,7 @@ MonoBehaviour:
     m_Bits: 0
   parentCreatureTag: 
   radiusMultiplier: 2
-  secUntilDecay: 30
+  secUntilDecay: 2
   investManager: {fileID: 0}
 --- !u!135 &264514524069371068
 SphereCollider:

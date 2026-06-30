@@ -17,9 +17,12 @@ public class CultistAI : Enemy
                     investigateTarget = source;
 
                     if (currentInvestSlot != -1)
+                    {
                         investigateSlotManager.ReleaseSlot(currentInvestSlot, gameObject);
+                        currentInvestSlot = -1;
+                    }
 
-                    if(!investigateSlotManager.destinationPositions.Contains(gameObject))
+                    if(!investigateSlotManager.destinationOccupants.ContainsKey(gameObject))
                         currentInvestSlot = investigateSlotManager.ReserveSpecificSlot(gameObject, investigateTarget);
 
                     if(CurrentState.ID != FSMStateID.InvestigatingSound)
@@ -28,8 +31,8 @@ public class CultistAI : Enemy
                         PerformTransition(Transition.HearsNoise);
                     }
                 }
-                else if(fear > fearThreshholdHigh)
-                    PerformTransition(Transition.Flee);
+                //else if(fear > fearThreshholdHigh)
+                    //PerformTransition(Transition.Flee);
                 
             }
         }
