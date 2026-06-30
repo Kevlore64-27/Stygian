@@ -32,7 +32,7 @@ public class ScanState : FSMState
 
     public override void Reason(Transform player, Transform npc)
     {
-        Debug.LogWarning("TODO: allow states to notice player and enemies");
+        //Debug.LogWarning("TODO: allow states to notice player and enemies");
     }
 
     public override void Act(Transform player, Transform npc)

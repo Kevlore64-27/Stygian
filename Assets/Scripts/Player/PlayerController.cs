@@ -269,8 +269,8 @@ public class PlayerController : MonoBehaviour, ISaveable
             {
                 //AudioManager.Instance.PlaySfx(footStepSfx);
                 AudioDetectionSource footstepAudio = Instantiate(footstepAudioPrefab, gameObject.transform.position, Quaternion.identity).GetComponent<AudioDetectionSource>();
-                footstepAudio.EmitAudio(currentDetectionVolume);
                 footstepAudio.parentCreatureTag = gameObject.tag;
+                footstepAudio.EmitAudio(currentDetectionVolume);
             }
 
             if (isSprinting)

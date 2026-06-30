@@ -50,7 +50,8 @@ MonoBehaviour:
     m_Bits: 0
   parentCreatureTag: 
   radiusMultiplier: 2
-  secUntilDecay: 2
+  secUntilDecay: 30
+  investManager: {fileID: 0}
 --- !u!135 &264514524069371068
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -61,7 +62,7 @@ SphereCollider:
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 384
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0

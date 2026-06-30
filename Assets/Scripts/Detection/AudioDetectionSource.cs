@@ -10,7 +10,7 @@ public class AudioDetectionSource : MonoBehaviour
     [SerializeField] private float radiusMultiplier = 1f;
     [SerializeField] private float secUntilDecay = 2f;
 
-    private SlotManager investManager;
+    [SerializeField] private SlotManager investManager;
 
     public void EmitAudio(float detectionVolume)
     {
@@ -19,6 +19,7 @@ public class AudioDetectionSource : MonoBehaviour
         col.radius = detectionVolume * radiusMultiplier;
         col.enabled = true;
         investManager.AddNewSlot(gameObject);
+        gameObject.transform.parent = investManager.gameObject.transform;
         StartCoroutine(InvestigateTimer());
     }
 
@@ -42,9 +43,9 @@ public class AudioDetectionSource : MonoBehaviour
         }
     }
 
-    private void OnTriggerStay(Collider other)
+    private void OnTriggerEnter(Collider other)
     {
-        //if (!other.gameObject.CompareTag(parentCreatureTag)) //ensures that a creature is not alerted by their own/allied footsteps  
+        if (!other.gameObject.CompareTag(parentCreatureTag)) //ensures that a creature is not alerted by their own/allied footsteps  
         {
             if (other.gameObject.CompareTag("Cultist"))
             {
@@ -56,6 +57,6 @@ public class AudioDetectionSource : MonoBehaviour
     void OnDrawGizmos()
     {
         Gizmos.color = Color.red;
-        Gizmos.DrawSphere(gameObject.transform.position, GetComponent<SphereCollider>().radius);
+        Gizmos.DrawWireSphere(gameObject.transform.position, GetComponent<SphereCollider>().radius);
     }
 }

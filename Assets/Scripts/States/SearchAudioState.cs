@@ -23,7 +23,7 @@ public class SearchAudioState : FSMState
 
         enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathIndex, enemyAI.gameObject);
         enemyAI.investigateSlotManager.ReleaseSlot(enemyAI.currentPathIndex, enemyAI.gameObject);
-        enemyAI.huntSlotManager.ReleaseSlot(enemyAI.currentHuntSlot, enemyAI.gameObject);
+        //enemyAI.huntSlotManager.ReleaseSlot(enemyAI.currentHuntSlot, enemyAI.gameObject);
         enemyAI.currentPathIndex = 0;
 
 
@@ -31,6 +31,7 @@ public class SearchAudioState : FSMState
             enemyAI.currentInvestSlot = enemyAI.investigateSlotManager.ReserveSpecificSlot(enemyAI.gameObject, enemyAI.investigateTarget);
 
         destPos = enemyAI.investigateSlotManager.destinationPositions[enemyAI.currentInvestSlot].transform.position;
+        enemyAI.StartCoroutine(enemyAI.rotateHeadToCenter());
     }
 
 

@@ -84,7 +84,8 @@ public class SlotManager : MonoBehaviour
         if (slotIndex != -1)
         {
             slotsAroundObject[slotIndex] = qAgent;
-            destinationOccupants.Add(destinationPositions[slotIndex], qAgent);
+            if (destinationPositions[slotIndex] == null)
+                destinationOccupants.Add(destinationPositions[slotIndex], qAgent);
         }
 
         return slotIndex;
@@ -96,14 +97,14 @@ public class SlotManager : MonoBehaviour
 
         int slotIndex = -1;
         float shortestDistance = Mathf.Infinity;
-    
-        for(int i = 0;i < slotsAroundObject.Count; i++)
+
+        for (int i = 0; i < slotsAroundObject.Count; i++)
         {
-            if(slotsAroundObject[i] == null)
+            if (slotsAroundObject[i] == null)
             {
                 Vector3 slotPosition = GetSlotPosition(i);
                 float distance = (slotPosition = qAgent.transform.position).sqrMagnitude;
-                if (distance < shortestDistance) 
+                if (distance < shortestDistance)
                 {
                     shortestDistance = distance;
                     slotIndex = i;
@@ -114,7 +115,8 @@ public class SlotManager : MonoBehaviour
         if (slotIndex != -1)
         {
             slotsAroundObject[slotIndex] = qAgent;
-            destinationOccupants.Add(destinationPositions[slotIndex], qAgent);
+            if (destinationPositions[slotIndex] == null)
+                destinationOccupants.Add(destinationPositions[slotIndex], qAgent);
         }
 
         return slotIndex;
@@ -139,8 +141,8 @@ public class SlotManager : MonoBehaviour
         {
             if (go == slotsAroundObject[slotIndex])
             {
-                slotsAroundObject[slotIndex] = null;
                 destinationOccupants.Remove(slotsAroundObject[slotIndex]);
+                slotsAroundObject[slotIndex] = null;
             }
         }
     }

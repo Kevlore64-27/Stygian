@@ -44,8 +44,10 @@ public class Enemy : AdvancedFSM, ISaveable
     [HideInInspector] public bool heardPlayer = false;
     [HideInInspector] public bool heardMonster = false;
     [HideInInspector] public bool playerIdentityKnown = false;
+    [HideInInspector] public Quaternion initialRotation;
 
     [HideInInspector] public Coroutine rotateCoroutine = null;
+    
 
     private void Awake()
     {
@@ -54,6 +56,7 @@ public class Enemy : AdvancedFSM, ISaveable
 
     protected void Initialize()
     {
+        initialRotation = viewCone.transform.localRotation;
         agent = GetComponent<NavMeshAgent>();
 
         ConstructFSM();
@@ -61,17 +64,18 @@ public class Enemy : AdvancedFSM, ISaveable
 
     public IEnumerator rotateHeadToCenter()
     {
-        Quaternion targetRotation;
-        targetRotation = Quaternion.Euler(0, agent.transform.forward.y, 0) * viewCone.transform.rotation;
-
+        //Vector3 targetLookDir;
+        //Quaternion targetRotation;
         Debug.LogWarning("Rotating Head to Center");
 
-        while (Quaternion.Angle(viewCone.transform.rotation, targetRotation) > 0.01f)
+        do
         {
-            viewCone.transform.rotation = Quaternion.RotateTowards(viewCone.transform.rotation, targetRotation, 5.0f);
+            viewCone.transform.localRotation = Quaternion.Slerp(viewCone.transform.localRotation, initialRotation, 4.0f * Time.deltaTime);
             yield return null;
-        }
+        } while (Quaternion.Angle(viewCone.transform.localRotation, initialRotation) > 0.01f);
     }
+
+
     public IEnumerator rotateHeadToTarget(Vector3 targetPos)
     {
         Vector3 targetDir = viewCone.transform.position - targetPos;

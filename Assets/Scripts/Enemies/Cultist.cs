@@ -7,19 +7,20 @@ public class CultistAI : Enemy
         Vector3 audioDirection = viewCone.gameObject.transform.position - audioPos;
         float audioDistance = audioDirection.magnitude;
 
-        if (Physics.Raycast(viewCone.gameObject.transform.position, audioDirection, out RaycastHit hit, audioDistance, audioBlockedBy))
+        //if (Physics.Raycast(viewCone.gameObject.transform.position, audioDirection, out RaycastHit hit, audioDistance, audioBlockedBy))
         {
-            if (hit.collider.gameObject.CompareTag("AudioSource"))
-            {
+            //if (hit.collider.gameObject.CompareTag("AudioSource"))
+            { 
                 //getting here means there is a clear line of sight to the audio source
-                if(fear < fearThreshholdHigh)
+                if (fear < fearThreshholdHigh)
                 {
                     investigateTarget = source;
 
                     if (currentInvestSlot != -1)
                         investigateSlotManager.ReleaseSlot(currentInvestSlot, gameObject);
 
-                    currentInvestSlot = investigateSlotManager.ReserveSpecificSlot(gameObject, investigateTarget);
+                    if(!investigateSlotManager.destinationPositions.Contains(gameObject))
+                        currentInvestSlot = investigateSlotManager.ReserveSpecificSlot(gameObject, investigateTarget);
 
                     if(CurrentState.ID != FSMStateID.InvestigatingSound)
                     {
@@ -46,8 +47,8 @@ public class CultistAI : Enemy
 
         ScanState scanState = new ScanState(this);
         scanState.AddTransition(Transition.ContinuePatrol, FSMStateID.Patrolling);
-        patrolState.AddTransition(Transition.HearsNoise, FSMStateID.InvestigatingSound);
-        patrolState.AddTransition(Transition.SeesMovement, FSMStateID.InvestigatingVisual);
+        scanState.AddTransition(Transition.HearsNoise, FSMStateID.InvestigatingSound);
+        scanState.AddTransition(Transition.SeesMovement, FSMStateID.InvestigatingVisual);
 
         ReturnState returnState = new ReturnState(this);
         returnState.AddTransition(Transition.ContinuePatrol, FSMStateID.Patrolling);
@@ -58,5 +59,6 @@ public class CultistAI : Enemy
         AddFSMState(returnState);
         AddFSMState(patrolState);
         AddFSMState(scanState);
+        AddFSMState(searchAudioState);
     }
 }
