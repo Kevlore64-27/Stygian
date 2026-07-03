@@ -1,18 +1,17 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 
 public class FieldOfView : MonoBehaviour
 {
-    public float radius;
-
-    [Range(0, 360)]
-    public float angle;
-    public GameObject playerRef;
-    private Enemy enemyScript;
+    public List<DetectableTarget> potentialTargets = new List<DetectableTarget>();
+    //public GameObject playerRef;
+    [HideInInspector]public Enemy enemyScript;
     public LayerMask targetMask;
     public LayerMask obstructionMask;
 
-    public bool canSeePlayer;
+    [HideInInspector] public float visionRadius;
+    [HideInInspector] public float visionAngle;
 
     private void Awake()
     {
@@ -22,7 +21,8 @@ public class FieldOfView : MonoBehaviour
     public void Initialize()
     {
         enemyScript = GetComponentInParent<Enemy>();
-        playerRef = GameObject.FindGameObjectWithTag("Player");
+
+        //playerRef = GameObject.FindGameObjectWithTag("Player");
         StartCoroutine(FOVRoutine());
     }
 
@@ -33,35 +33,41 @@ public class FieldOfView : MonoBehaviour
         while (true) 
         {
             yield return new WaitForSeconds(delay);
+            visionAngle = enemyScript.visionAngle;
+            visionRadius = enemyScript.visionRadius;
             FieldOfViewCheck();
         }
     }
 
     private void FieldOfViewCheck()
     {
-        Collider[] rangeChecks = Physics.OverlapSphere(transform.position, radius, targetMask);
+        Collider[] rangeChecks = Physics.OverlapSphere(transform.position, enemyScript.visionRadius, targetMask);
 
         if (rangeChecks.Length != 0)
         {
-            //only checks the first entry because for testing purposes, only the player will be relevant
-            Transform target = rangeChecks[0].transform;
-            Vector3 directionToTarget = (target.position - transform.position).normalized;
-
-            if (Vector3.Angle(transform.forward, directionToTarget) < angle / 2)
+            DetectableTarget target = null;
+            for (int i = 0; i < DetectableTargetManager.Instance.allTargets.Count; i++)
             {
-                float distanceToTarget = Vector3.Distance(transform.position, target.position);
-                if (!Physics.Raycast(transform.position, directionToTarget, distanceToTarget, obstructionMask))
-                {
-                    canSeePlayer = true;
-                }
-                else
-                    canSeePlayer = false;
+                target = DetectableTargetManager.Instance.allTargets[i];
 
+                //skip if the candidate is ourselves or nonhostile
+                if (target.gameObject == gameObject || target.gameObject.CompareTag(gameObject.tag))
+                    continue;
+
+                Transform targetTrans = target.transform;
+                Vector3 directionToTarget = (targetTrans.position - transform.position).normalized;
+
+                // check if the target is within the cone
+                if (Vector3.Angle(transform.forward, directionToTarget) < enemyScript.visionAngle / 2)
+                {
+                    // check that the target is not obstructed
+                    float distanceToTarget = Vector3.Distance(transform.position, targetTrans.position);
+                    if (!Physics.Raycast(transform.position, directionToTarget, distanceToTarget, obstructionMask))
+                    {
+                        enemyScript.ReportCanSee(target);
+                    }
+                }
             }
-            else
-                canSeePlayer = false;
         }
-        else if (canSeePlayer)
-            canSeePlayer = false;
     }
 }

@@ -1298,11 +1298,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5423168481329277282, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
       propertyPath: targetMask.m_Bits
-      value: 0
+      value: 128
       objectReference: {fileID: 0}
     - target: {fileID: 5423168481329277282, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
       propertyPath: obstructionMask.m_Bits
-      value: 0
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6565179047136176371, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: visionAngle
+      value: 85
+      objectReference: {fileID: 0}
+    - target: {fileID: 6565179047136176371, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: hearingRange
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6565179047136176371, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: visionRadius
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 6565179047136176371, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
       propertyPath: patrolSlotManager
@@ -1352,8 +1364,44 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8101061798437967324, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: visionSensitivity.m_Curve.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8101061798437967324, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: visionSensitivity.m_Curve.Array.data[1].time
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8101061798437967324, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: visionSensitivity.m_Curve.Array.data[2].time
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8101061798437967324, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: visionSensitivity.m_Curve.Array.data[1].value
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8101061798437967324, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: visionSensitivity.m_Curve.Array.data[2].value
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8101061798437967324, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: visionSensitivity.m_Curve.Array.data[1].inSlope
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8101061798437967324, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: visionSensitivity.m_Curve.Array.data[1].inWeight
+      value: 0.15729064
+      objectReference: {fileID: 0}
+    - target: {fileID: 8101061798437967324, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: visionSensitivity.m_Curve.Array.data[1].outSlope
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8101061798437967324, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: visionSensitivity.m_Curve.Array.data[1].outWeight
+      value: 0.33333334
+      objectReference: {fileID: 0}
     m_RemovedComponents:
-    - {fileID: 394990739799417098, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+    - {fileID: 0}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []

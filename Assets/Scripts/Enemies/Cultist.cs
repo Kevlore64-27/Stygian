@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class CultistAI : Enemy
 {
+    /*
     public void AudioDetect(Vector3 audioPos, GameObject source)
     {
         Vector3 audioDirection = viewCone.gameObject.transform.position - audioPos;
@@ -37,7 +38,7 @@ public class CultistAI : Enemy
             }
         }
     }
-
+    */
 
     protected override void ConstructFSM()
     {

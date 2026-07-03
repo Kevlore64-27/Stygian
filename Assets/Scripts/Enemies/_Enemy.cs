@@ -5,10 +5,10 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.UIElements;
 
+[RequireComponent(typeof(AwarenessSystem))]
+[RequireComponent(typeof(NavMeshAgent))]
 public class Enemy : AdvancedFSM, ISaveable
 {
-
-
     [Header("Fear")]
     [SerializeField] public float fear;
     [SerializeField] [Range(0, 100)] public int fearThreshholdLow;
@@ -19,10 +19,17 @@ public class Enemy : AdvancedFSM, ISaveable
 
     [Header("AudioDetection")]
     [SerializeField] protected LayerMask audioBlockedBy;
+    [SerializeField] public float hearingRange;
+
+    [Header("VisionDetection")]
+    [SerializeField] public float visionRadius;
+    [Range(0, 360)]
+    [SerializeField] public float visionAngle;
 
     [Header("References")]
     [SerializeField] private bool debugDraw;
     [SerializeField] private TMP_Text stateText;
+    [SerializeField] private TMP_Text feedbackDisplay;
     [SerializeField] public GameObject viewCone;
 
     [Header("Slot Managers")]
@@ -47,7 +54,8 @@ public class Enemy : AdvancedFSM, ISaveable
     [HideInInspector] public Quaternion initialRotation;
 
     [HideInInspector] public Coroutine rotateCoroutine = null;
-    
+
+    AwarenessSystem awareness;
 
     private void Awake()
     {
@@ -58,7 +66,7 @@ public class Enemy : AdvancedFSM, ISaveable
     {
         initialRotation = viewCone.transform.localRotation;
         agent = GetComponent<NavMeshAgent>();
-
+        awareness = GetComponent<AwarenessSystem>();
         ConstructFSM();
     }
 
@@ -75,7 +83,6 @@ public class Enemy : AdvancedFSM, ISaveable
         } while (Quaternion.Angle(viewCone.transform.localRotation, initialRotation) > 0.01f);
     }
 
-
     public IEnumerator rotateHeadToTarget(Vector3 targetPos)
     {
         Vector3 targetDir = viewCone.transform.position - targetPos;
@@ -90,6 +97,48 @@ public class Enemy : AdvancedFSM, ISaveable
             yield return null;
         }
     }
+
+    public virtual void ReportCanHear(GameObject source, Vector3 location, EHeardSoundCategory category, float intensity)
+    {
+        awareness.ReportCanHear(source, location, category, intensity);
+        Debug.Log("Heard Sound " + category + " at " + location + " with intensity of " + intensity);
+    }
+
+    public virtual void ReportCanSee(DetectableTarget target)
+    {
+        awareness.ReportCanSee(target);
+        Debug.Log("Saw" + target.gameObject.name);
+    }
+
+    public void OnSuspicious()
+    {
+        feedbackDisplay.text = "...What was that...?";
+    }
+
+    public void OnDetected(GameObject target)
+    {
+        feedbackDisplay.text = "There you are " + target.name + "!";
+    }
+    public void OnFullDetect(GameObject target)
+    {
+        feedbackDisplay.text = "I have you now " + target.name;
+    }
+
+    public void OnLostDetect(GameObject target)
+    {
+        feedbackDisplay.text = "Where are you " + target.name;
+    }
+
+    public void OnLostSuspicious()
+    {
+        feedbackDisplay.text = "Where did they go...";
+    }
+
+    public void OnFullyLost()
+    {
+        feedbackDisplay.text = "Huh... I guess they got away...";
+    }
+
 
     #region StateMachine
 

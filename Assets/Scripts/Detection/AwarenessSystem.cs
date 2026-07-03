@@ -1,0 +1,158 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using static UnityEngine.GraphicsBuffer;
+
+class TrackedTarget
+{
+    public DetectableTarget detectable;
+    public Vector3 rawPosition;
+
+    public float timeOfDetection = -1f;
+    public float awareness; // 0    = not aware (will be culled)
+                            // 0-1  = rough idea (no set location)
+                            // 1-2  = likely target (location)
+                            // 2    = fully detected    
+
+    public bool UpdateTargetAwareness(DetectableTarget target, Vector3 position, float newAwareness, float minAwareness) 
+    {
+        float oldAwareness = awareness;
+
+        if (target != null)
+            detectable = target;
+
+        rawPosition = position;
+        timeOfDetection = Time.time;
+        awareness = Mathf.Clamp(Mathf.Max(awareness, minAwareness) + newAwareness, 0f, 2f);
+
+        Debug.Log("Updating: Awareness is now " + awareness);
+        if (oldAwareness < 2f && newAwareness >= 2f)
+            return true;
+        if (oldAwareness < 1f && newAwareness >= 1f)
+            return true;
+
+        return false;
+    }
+
+    public bool DecayAwareness(float decayTime, float awarenessDecay)
+    {
+        if((Time.time - timeOfDetection) < decayTime)
+            return false;
+
+        float oldAwareness = awareness;
+
+        awareness -= awarenessDecay;
+
+        Debug.Log("Decaying: Awareness is now " + awareness);
+        if (oldAwareness >= 2f && awareness < 2f)
+            return true;
+        if (oldAwareness >= 1f && awareness < 1f)
+            return true;
+
+        return awareness <= 0f;
+    }
+
+}
+
+[RequireComponent(typeof(Enemy))]
+public class AwarenessSystem : MonoBehaviour
+{
+    [SerializeField] AnimationCurve visionSensitivity;
+    [SerializeField] float visionMinAwareness = 1f;
+    [SerializeField] float visAwareBuildRate = 10f;
+
+    [SerializeField] float hearingMinAwareness = 1f;
+    [SerializeField] float hearAwareBuildRate = 1f;
+
+    [SerializeField] float decayDelay = 0.2f;
+    [SerializeField] float awarenessDecayRate = 0.1f;
+
+    Dictionary<GameObject, TrackedTarget> targetDic = new Dictionary<GameObject, TrackedTarget>();
+    List<GameObject> toCleanup;
+    Coroutine cleanupCoroutine;
+    Enemy enemyScript;
+
+    private void Awake()
+    {
+        Initialize();
+    }
+    private void Initialize()
+    {
+        toCleanup = new List<GameObject>();
+        enemyScript = GetComponent<Enemy>();
+
+        if (cleanupCoroutine != null ) StopCoroutine(cleanupCoroutine);
+        cleanupCoroutine = StartCoroutine(DoCleanup());
+    }
+
+    IEnumerator DoCleanup()
+    {
+        while (true)
+        {
+            yield return new WaitUntil(()=> targetDic.Count > 0);
+
+            foreach (var targetGO in targetDic.Keys)
+            {
+                if (targetDic[targetGO].DecayAwareness(decayDelay, awarenessDecayRate * Time.deltaTime))
+                {
+                    if (targetDic[targetGO].awareness <= 0f)
+                    {
+                        enemyScript.OnFullyLost();
+                        toCleanup.Add(targetGO);
+                    }
+                    else
+                        if (targetDic[targetGO].awareness >= 1f)
+                            enemyScript.OnLostDetect(targetGO);
+                        else
+                            enemyScript.OnLostSuspicious();
+
+                    Debug.Log("Awareness of " + targetGO.name + " decayed to " + targetDic[targetGO].awareness);
+                }
+                yield return null;
+            }
+
+            foreach (var targetGO in toCleanup)
+                targetDic.Remove(targetGO);
+
+            yield return null;
+        }
+    }
+
+
+    public virtual void ReportCanHear(GameObject source, Vector3 location, EHeardSoundCategory category, float intensity)
+    {
+        float awareness = intensity * hearAwareBuildRate *Time.deltaTime;
+        UpdateAIAwareness(source, null, location, awareness, hearingMinAwareness);
+    }
+
+    public virtual void ReportCanSee(DetectableTarget seen)
+    {
+        //determine where the target is in field of vision
+        Vector3 targetDirection = (seen.transform.position - enemyScript.viewCone.transform.position).normalized;
+        var dotProduct = Vector3.Dot(targetDirection, enemyScript.viewCone.transform.position);
+
+        //determine awareness contribution
+        var awareness = visionSensitivity.Evaluate(dotProduct) * visAwareBuildRate * Time.deltaTime;
+
+        UpdateAIAwareness(seen.gameObject, seen, seen.transform.position, awareness, visionMinAwareness);
+    }
+
+    void UpdateAIAwareness(GameObject targetGO, DetectableTarget target, Vector3 position, float awareness, float minAwareness)
+    {
+        //not in target list
+        if (!targetDic.ContainsKey(targetGO))
+            targetDic[targetGO] = new TrackedTarget();
+
+        if(targetDic[targetGO].UpdateTargetAwareness(target, position, awareness, minAwareness))
+        {
+            if (targetDic[targetGO].awareness >= 2f)
+                enemyScript.OnFullDetect(targetGO);
+            else if (targetDic[targetGO].awareness >= 1f)
+                enemyScript.OnDetected(targetGO);
+            else
+                enemyScript.OnSuspicious();
+
+                Debug.Log("Threshold change for " + gameObject.name);
+        }
+    }
+}

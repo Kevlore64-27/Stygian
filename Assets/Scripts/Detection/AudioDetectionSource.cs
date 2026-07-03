@@ -49,7 +49,7 @@ public class AudioDetectionSource : MonoBehaviour
         {
             if (other.gameObject.CompareTag("Cultist"))
             {
-                other.GetComponent<CultistAI>().AudioDetect(transform.position, gameObject);
+                //other.GetComponent<CultistAI>().AudioDetect(transform.position, gameObject);
                 GetComponent<SphereCollider>().enabled = false;
             }
         }
