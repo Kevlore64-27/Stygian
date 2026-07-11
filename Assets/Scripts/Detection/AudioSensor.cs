@@ -25,6 +25,8 @@ public class AudioSensor : MonoBehaviour
     {
         if (Vector3.Distance(location, linkedAI.viewCone.transform.position) > linkedAI.hearingRange)
             return;
+        if (source.CompareTag(gameObject.tag))
+            return;
 
         linkedAI.ReportCanHear(source, location, category, intensity);
     }

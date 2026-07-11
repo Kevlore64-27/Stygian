@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.UIElements;
@@ -9,13 +10,43 @@ using UnityEngine.UIElements;
 [RequireComponent(typeof(NavMeshAgent))]
 public class Enemy : AdvancedFSM, ISaveable
 {
+    public enum eCultistRank
+    {
+        Initiate = 0,
+        Sentinel = 1,
+        Apprentice = 2,
+        Prophet = 3
+    }
+
+    public enum eMonsterRank
+    {
+        Decayed = 0,
+        Brute = 1,
+        Wicker = 2,
+        Warden = 3,
+    }
+
     [Header("Fear")]
     [SerializeField] public float fear;
     [SerializeField] [Range(0, 100)] public int fearThreshholdLow;
     [SerializeField] [Range(0, 100)] public int fearThreshholdHigh;
-    [SerializeField] public float seenMovementFearChange;
-    [SerializeField] public float heardNoiseFearChange;
-    [SerializeField] public float seenKnownPlayerFearChange;
+
+    // values for fear change when the enemy is made more aware of a presence
+    [SerializeField] public float onSusFearChange;              //recomended + value, as the enemy is not neccissarily confident that they even saw anything
+    [SerializeField] public float onNoticedFearChange;          //recomended + value for cultists, as anything that isnt the player will be terrifying to witness. - otherwise
+    [SerializeField] public float onDetectFearChange;           //recomended minor + value or no change, as enemy is now certain of what they are up against
+
+    //how much fear is changed by the enemy discovering that a target is actually the player
+    [SerializeField] public float onDetectPlayerFearChange;
+
+    // values for fear change when the enemy is made more aware of a presence
+    [SerializeField] public float onLostDetectFearChange;       // recomended + value, as the enemy has lost sight of the target and it could be anywhere. also a good time to run if fear already high
+    [SerializeField] public float onLostSusFearChange;          // recomended minor + value or no change, as the enemy is not certain that the danger has passed
+    [SerializeField] public float onFullyLostFearChange;        // recomended minor - value, as whatever was there is probably gone now 
+
+    [Header("Delays")]
+    [SerializeField] public float secUntilGiveUp;
+    [SerializeField] public float rankCheckDelay;
 
     [Header("AudioDetection")]
     [SerializeField] protected LayerMask audioBlockedBy;
@@ -35,14 +66,22 @@ public class Enemy : AdvancedFSM, ISaveable
     [Header("Slot Managers")]
     [SerializeField] public SlotManager patrolSlotManager;
     [SerializeField] public SlotManager huntSlotManager;
-    [SerializeField] public SlotManager investigateSlotManager;
+
+    [Header("Rank")]
+    public bool superiorInRange = false;
+    public float rankCheckRange;
+    public float superiorInRangeFearModifier;
+    public float superiorInRangeLowThresh;
+    public float superiorInRangeHighThresh;
+
+
+    [HideInInspector] public int rank;
 
     [HideInInspector] public NavMeshAgent agent;
     [HideInInspector] public GameObject investigateTarget;
 
     [HideInInspector] public int currentPathSlot = 0;
     [HideInInspector] public int currentHuntSlot = 0;
-    [HideInInspector] public int currentInvestSlot = 0;
     [HideInInspector] public int currentPathIndex = 0;
     [HideInInspector] public bool reversePath = false;
 
@@ -54,6 +93,8 @@ public class Enemy : AdvancedFSM, ISaveable
     [HideInInspector] public Quaternion initialRotation;
 
     [HideInInspector] public Coroutine rotateCoroutine = null;
+    [HideInInspector] public Coroutine rankCheck = null;
+
 
     AwarenessSystem awareness;
 
@@ -64,12 +105,80 @@ public class Enemy : AdvancedFSM, ISaveable
 
     protected void Initialize()
     {
+        if (rankCheck  != null)
+        {
+            StopCoroutine(rankCheck);
+            rankCheck = null;
+        }
+
+        rankCheck = StartCoroutine(CheckRank());
         initialRotation = viewCone.transform.localRotation;
         agent = GetComponent<NavMeshAgent>();
         awareness = GetComponent<AwarenessSystem>();
         ConstructFSM();
+
+        if (this is CultistAI cultist)
+            rank = (int)cultist.cultistRank;
+        //else if (this is MonsterAI monster)
+        //    rank = (int)monster.monsterRank;
+        else
+            rank = -1;
+
     }
 
+
+    protected virtual IEnumerator CheckRank()
+    {
+        while (true) 
+        {
+            // if this enemy is dead, it doesnt care if it has friends nearby
+            if (CurrentState.ID == FSMStateID.Dead)
+                StopCoroutine(rankCheck);
+
+            // if this enemy is already fleeing, its fear is too high and its panicking, so it probably cant identify rank
+            if (CurrentState.ID == FSMStateID.Fleeing)
+            {
+                superiorInRange = false;
+                yield return new WaitUntil(() => CurrentState.ID != FSMStateID.Fleeing);
+            }
+            else
+            {
+                //check if theres a higher ranked member of same faction
+                Collider[] rankChecks = Physics.OverlapSphere(transform.position, rankCheckRange);
+                foreach (Collider c in rankChecks)
+                {
+                    if (c.gameObject.CompareTag(gameObject.tag) && gameObject.tag == "Cultist")
+                    {
+
+                        if (this is CultistAI cultist && (int)cultist.cultistRank < (int)c.GetComponent<CultistAI>().cultistRank)
+                        {
+                            superiorInRange = true;
+                            break;
+                        }
+                        else
+                            superiorInRange = false;
+                    }
+                    else if (c.gameObject.CompareTag(gameObject.tag) && gameObject.tag == "Monster")
+                    {
+                        /*
+                        if (this is MonsterAI monster && (int)monster.monsterRank < (int)c.GetComponent<MonsterAI>().monsterRank)
+                        {
+                            superiorInRange = true;
+                            break;
+                        }
+                        else
+                            superiorInRange = false;
+                        */
+                    }
+                }
+            }
+
+            yield return new WaitForSeconds(rankCheckDelay);
+        }
+
+    }
+
+    #region HeadRotation
     public IEnumerator rotateHeadToCenter()
     {
         //Vector3 targetLookDir;
@@ -97,7 +206,9 @@ public class Enemy : AdvancedFSM, ISaveable
             yield return null;
         }
     }
+    #endregion
 
+    #region Awareness
     public virtual void ReportCanHear(GameObject source, Vector3 location, EHeardSoundCategory category, float intensity)
     {
         awareness.ReportCanHear(source, location, category, intensity);
@@ -113,32 +224,59 @@ public class Enemy : AdvancedFSM, ISaveable
     public void OnSuspicious()
     {
         feedbackDisplay.text = "...What was that...?";
+
+        fear += onSusFearChange;
     }
 
     public void OnDetected(GameObject target)
     {
         feedbackDisplay.text = "There you are " + target.name + "!";
+
+        fear += onNoticedFearChange;
     }
+
     public void OnFullDetect(GameObject target)
     {
         feedbackDisplay.text = "I have you now " + target.name;
+
+        fear += onDetectFearChange;
     }
 
     public void OnLostDetect(GameObject target)
     {
         feedbackDisplay.text = "Where are you " + target.name;
+
+        fear += onLostDetectFearChange;
     }
 
     public void OnLostSuspicious()
     {
         feedbackDisplay.text = "Where did they go...";
+
+        fear += onLostSusFearChange;
     }
 
     public void OnFullyLost()
     {
         feedbackDisplay.text = "Huh... I guess they got away...";
-    }
 
+        fear += onFullyLostFearChange;
+
+        StartCoroutine(DelayTransition(secUntilGiveUp, Transition.ContinuePatrol));
+    }
+    #endregion
+
+    IEnumerator DelayTransition(float delayLength, Transition targetTransition)
+    {
+        agent.isStopped = true;
+        yield return new WaitForSeconds(delayLength);
+
+        agent.isStopped = false;
+        if(CurrentState.ID != FSMStateID.Returning || CurrentState.ID != FSMStateID.Fleeing)
+        {
+            PerformTransition(targetTransition);
+        }
+    }
 
     #region StateMachine
 

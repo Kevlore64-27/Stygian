@@ -2,43 +2,8 @@ using UnityEngine;
 
 public class CultistAI : Enemy
 {
-    /*
-    public void AudioDetect(Vector3 audioPos, GameObject source)
-    {
-        Vector3 audioDirection = viewCone.gameObject.transform.position - audioPos;
-        float audioDistance = audioDirection.magnitude;
 
-        //if (Physics.Raycast(viewCone.gameObject.transform.position, audioDirection, out RaycastHit hit, audioDistance, audioBlockedBy))
-        {
-            //if (hit.collider.gameObject.CompareTag("AudioSource"))
-            { 
-                //getting here means there is a clear line of sight to the audio source
-                if (fear < fearThreshholdHigh)
-                {
-                    investigateTarget = source;
-
-                    if (currentInvestSlot != -1)
-                    {
-                        investigateSlotManager.ReleaseSlot(currentInvestSlot, gameObject);
-                        currentInvestSlot = -1;
-                    }
-
-                    if(!investigateSlotManager.destinationOccupants.ContainsKey(gameObject))
-                        currentInvestSlot = investigateSlotManager.ReserveSpecificSlot(gameObject, investigateTarget);
-
-                    if(CurrentState.ID != FSMStateID.InvestigatingSound)
-                    {
-                        fear += heardNoiseFearChange;
-                        PerformTransition(Transition.HearsNoise);
-                    }
-                }
-                //else if(fear > fearThreshholdHigh)
-                    //PerformTransition(Transition.Flee);
-                
-            }
-        }
-    }
-    */
+    public eCultistRank cultistRank;
 
     protected override void ConstructFSM()
     {

@@ -490,27 +490,35 @@ MonoBehaviour:
   fear: 0
   fearThreshholdLow: 25
   fearThreshholdHigh: 75
-  seenMovementFearChange: 40
-  heardNoiseFearChange: 10
-  seenKnownPlayerFearChange: 75
+  onSusFearChange: 10
+  onNoticedFearChange: 15
+  onDetectFearChange: 0
+  onDetectPlayerFearChange: -30
+  onLostDetectFearChange: 5
+  onLostSusFearChange: 0
+  onFullyLostFearChange: -5
+  secUntilGiveUp: 0
+  rankCheckDelay: 0
   audioBlockedBy:
     serializedVersion: 2
     m_Bits: 0
-  hearingRange: 0
-  visionRadius: 0
-  visionAngle: 0
+  hearingRange: 5
+  visionRadius: 5
+  visionAngle: 80
   debugDraw: 1
   stateText: {fileID: 5919891593936051802}
   feedbackDisplay: {fileID: 1611463949711616966}
   viewCone: {fileID: 604789747526154957}
   patrolSlotManager: {fileID: 0}
   huntSlotManager: {fileID: 0}
-  investigateSlotManager: {fileID: 0}
+  superiorInRange: 0
+  rankCheckRange: 5
+  superiorInRangeFearModifier: 0.5
+  rank: 0
   agent: {fileID: 0}
   investigateTarget: {fileID: 0}
   currentPathSlot: -1
   currentHuntSlot: -1
-  currentInvestSlot: 0
   currentPathIndex: 0
   reversePath: 0
   seenPlayer: 0
@@ -519,6 +527,7 @@ MonoBehaviour:
   heardMonster: 0
   playerIdentityKnown: 0
   initialRotation: {x: 0, y: 0, z: 0, w: 0}
+  cultistRank: 0
 --- !u!114 &6388858457915017524
 MonoBehaviour:
   m_ObjectHideFlags: 0
