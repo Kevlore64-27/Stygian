@@ -43,7 +43,7 @@ class TrackedTarget
 
         awareness -= awarenessDecay;
 
-        Debug.Log("Decaying: Awareness is now " + awareness);
+        //Debug.Log("Decaying: Awareness is now " + awareness);
         if (oldAwareness >= 2f && awareness < 2f)
             return true;
         if (oldAwareness >= 1f && awareness < 1f)
@@ -106,8 +106,15 @@ public class AwarenessSystem : MonoBehaviour
                         else
                             enemyScript.OnLostSuspicious();
 
-                    Debug.Log("Awareness of " + targetGO.name + " decayed to " + targetDic[targetGO].awareness);
+                    //Debug.Log("Awareness of " + targetGO.name + " decayed to " + targetDic[targetGO].awareness);
                 }
+
+                //check if the player is the current target, and if they are, update the indicator
+                if (targetGO.CompareTag("Player"))
+                {
+                    UpdateIndicator(targetGO);
+                }
+
                 yield return null;
             }
 
@@ -118,6 +125,7 @@ public class AwarenessSystem : MonoBehaviour
         }
     }
 
+    #region Reports
 
     public virtual void ReportCanHear(GameObject source, Vector3 location, EHeardSoundCategory category, float intensity)
     {
@@ -137,12 +145,15 @@ public class AwarenessSystem : MonoBehaviour
         UpdateAIAwareness(seen.gameObject, seen, seen.transform.position, awareness, visionMinAwareness);
     }
 
+    #endregion
+
     void UpdateAIAwareness(GameObject targetGO, DetectableTarget target, Vector3 position, float awareness, float minAwareness)
     {
         //not in target list
         if (!targetDic.ContainsKey(targetGO))
             targetDic[targetGO] = new TrackedTarget();
 
+        //update awareness and check for threshhold changes
         if(targetDic[targetGO].UpdateTargetAwareness(target, position, awareness, minAwareness))
         {
             if (targetDic[targetGO].awareness >= 2f)
@@ -152,7 +163,37 @@ public class AwarenessSystem : MonoBehaviour
             else
                 enemyScript.OnSuspicious();
 
-                Debug.Log("Threshold change for " + gameObject.name);
+                //Debug.Log("Threshold change for " + gameObject.name);
+        }
+
+        //check if the player is the current target, and if they are, update the indicator
+        if (targetGO.CompareTag("Player"))
+        {
+            UpdateIndicator(targetGO);
+        }
+    }
+
+    private void UpdateIndicator(GameObject targetGO)
+    {
+        if (targetDic[targetGO].awareness < 0.05)
+        {
+            enemyScript.IndicatorParent.transform.localScale = Vector3.zero;
+            enemyScript.S_N_Indicator.transform.localScale = Vector3.zero;
+            enemyScript.N_D_Indicator.transform.localScale = Vector3.zero;
+
+        }
+        else if (targetDic[targetGO].awareness <= 1)
+        {
+            enemyScript.IndicatorParent.transform.localScale = Vector3.one;
+            enemyScript.S_N_Indicator.transform.localScale = new Vector3(1, targetDic[targetGO].awareness, 1);
+            enemyScript.N_D_Indicator.transform.localScale = Vector3.zero;
+
+        }
+        else if (targetDic[targetGO].awareness > 1)
+        {
+            enemyScript.IndicatorParent.transform.localScale = Vector3.one;
+            enemyScript.S_N_Indicator.transform.localScale = Vector3.one;
+            enemyScript.N_D_Indicator.transform.localScale = new Vector3(1, targetDic[targetGO].awareness - 1, 1);
         }
     }
 }

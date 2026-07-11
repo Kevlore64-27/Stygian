@@ -9,15 +9,12 @@ public enum Transition
     HearsNoise,
     SeesMovement,
     FoundNothing,
-    PlayerSeen,
-    PlayerReached,
-    PlayerOutOfRange,
-    HigherPriorityTargetFound,
-    EnemyHeard,
-    EnemySeen,
-    EnemyReached,
-    EnemyOutOfRange,
-    Flee
+    TargetNoticed,
+    TargetDetected,
+    TargetReached,
+    TargetOutOfRange,
+    Flee,
+    Killed
 }
 
 public enum FSMStateID
@@ -25,12 +22,10 @@ public enum FSMStateID
     None = 0,
     Patrolling,
     Scanning,
-    InvestigatingSound,
-    InvestigatingVisual,
-    HuntingPlayer,
-    AttackingPlayer,
-    HuntingEnemy,
-    AttackingEnemy,
+    Suspicious,
+    Investigating,
+    Hunting,
+    Attacking,
     Fleeing,
     Returning,
     Dead

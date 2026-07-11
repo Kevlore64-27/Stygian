@@ -1,13 +1,13 @@
 using UnityEngine;
 
-public class SearchAudioState : FSMState
+public class SuspiciousState : FSMState
 {
     Enemy enemyAI;
 
 
-    public SearchAudioState(Enemy enemyScript)
+    public SuspiciousState(Enemy enemyScript)
     {
-        stateID = FSMStateID.InvestigatingSound;
+        stateID = FSMStateID.Suspicious;
 
         enemyAI = enemyScript;
     }

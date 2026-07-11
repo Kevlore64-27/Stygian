@@ -1,12 +1,12 @@
 using UnityEngine;
 
-public class SearchVisualState : FSMState
+public class InvestigateState : FSMState
 {
     Enemy enemyAI;
 
-    public SearchVisualState(Enemy enemyScript)
+    public InvestigateState(Enemy enemyScript)
     {
-        stateID = FSMStateID.InvestigatingVisual;
+        stateID = FSMStateID.Investigating;
         enemyAI = enemyScript;
     }
 

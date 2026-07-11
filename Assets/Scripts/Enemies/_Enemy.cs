@@ -48,16 +48,20 @@ public class Enemy : AdvancedFSM, ISaveable
     [SerializeField] public float secUntilGiveUp;
     [SerializeField] public float rankCheckDelay;
 
-    [Header("AudioDetection")]
+    [Header("Detection")]
     [SerializeField] protected LayerMask audioBlockedBy;
     [SerializeField] public float hearingRange;
 
-    [Header("VisionDetection")]
     [SerializeField] public float visionRadius;
     [Range(0, 360)]
     [SerializeField] public float visionAngle;
 
+
+
     [Header("References")]
+    [SerializeField] public GameObject S_N_Indicator;
+    [SerializeField] public GameObject N_D_Indicator;
+    [SerializeField] public GameObject IndicatorParent;
     [SerializeField] private bool debugDraw;
     [SerializeField] private TMP_Text stateText;
     [SerializeField] private TMP_Text feedbackDisplay;
@@ -119,8 +123,8 @@ public class Enemy : AdvancedFSM, ISaveable
 
         if (this is CultistAI cultist)
             rank = (int)cultist.cultistRank;
-        //else if (this is MonsterAI monster)
-        //    rank = (int)monster.monsterRank;
+        else if (this is MonsterAI monster)
+            rank = (int)monster.monsterRank;
         else
             rank = -1;
 
@@ -297,28 +301,36 @@ public class Enemy : AdvancedFSM, ISaveable
     {
         string state = "NONE";
 
-        if (CurrentState.ID == FSMStateID.Patrolling)
-            state = "PATROLLING";
-        else if (CurrentState.ID == FSMStateID.Scanning)
-            state = "SCANNING";
-        else if (CurrentState.ID == FSMStateID.InvestigatingSound)
-            state = "INVESTIGATING NOISE";
-        else if (CurrentState.ID == FSMStateID.InvestigatingVisual)
-            state = "INVESTIGATING MOVEMENT";
-        else if (CurrentState.ID == FSMStateID.HuntingPlayer)
-            state = "HUNTING PLAYER";
-        else if (CurrentState.ID == FSMStateID.AttackingPlayer)
-            state = "ATTACKING PLAYER";
-        else if (CurrentState.ID == FSMStateID.HuntingEnemy)
-            state = "HUNTING ENEMY";
-        else if (CurrentState.ID == FSMStateID.AttackingEnemy)
-            state = "ATTACKING ENEMY";
-        else if (CurrentState.ID == FSMStateID.Fleeing)
-            state = "FLEEING";
-        else if (CurrentState.ID == FSMStateID.Returning)
-            state = "RETURNING TO PATROL";
-        else if (CurrentState.ID == FSMStateID.Dead)
-            state = "DEAD";
+        switch (CurrentState.ID)
+        {
+            case FSMStateID.Patrolling:
+                state = "PATROLLING";
+                break;
+            case FSMStateID.Scanning:
+                state = "SCANNING";
+                break;
+            case FSMStateID.Suspicious:
+                state = "SUSPICIOUS";
+                break;
+            case FSMStateID.Investigating:
+                state = "INVESTIGATING";
+                break;
+            case FSMStateID.Hunting:
+                state = "HUNTING";
+                break;
+            case FSMStateID.Attacking:
+                state = "ATTACKING";
+                break;
+            case FSMStateID.Fleeing:
+                state = "FLEEING";
+                break;
+            case FSMStateID.Returning:
+                state = "RETURNING TO PATROL";
+                break;
+            case FSMStateID.Dead:
+                state = "DEAD";
+                break;
+        }
 
         return state;
     }
@@ -326,21 +338,39 @@ public class Enemy : AdvancedFSM, ISaveable
     protected virtual void ConstructFSM()
     {
         //TODO: Implement other states
-
         PatrolState patrolState = new PatrolState(this);
         patrolState.AddTransition(Transition.Scan, FSMStateID.Scanning);
-        patrolState.AddTransition(Transition.HearsNoise, FSMStateID.InvestigatingSound);
-        patrolState.AddTransition(Transition.SeesMovement, FSMStateID.InvestigatingVisual);
+        patrolState.AddTransition(Transition.HearsNoise, FSMStateID.Suspicious);
+        patrolState.AddTransition(Transition.SeesMovement, FSMStateID.Investigating);
+        patrolState.AddTransition(Transition.Killed, FSMStateID.Dead);
 
         ScanState scanState = new ScanState(this);
         scanState.AddTransition(Transition.ContinuePatrol, FSMStateID.Patrolling);
+        scanState.AddTransition(Transition.HearsNoise, FSMStateID.Suspicious);
+        scanState.AddTransition(Transition.SeesMovement, FSMStateID.Investigating);
+        scanState.AddTransition(Transition.Killed, FSMStateID.Dead);
 
         ReturnState returnState = new ReturnState(this);
         returnState.AddTransition(Transition.ContinuePatrol, FSMStateID.Patrolling);
+        returnState.AddTransition(Transition.Killed, FSMStateID.Dead);
+
+        SuspiciousState suspiciousState = new SuspiciousState(this);
+        suspiciousState.AddTransition(Transition.FoundNothing, FSMStateID.Returning);
+        suspiciousState.AddTransition(Transition.Killed, FSMStateID.Dead);
+
+        FleeState fleeState = new FleeState(this);
+        fleeState.AddTransition(Transition.ContinuePatrol, FSMStateID.Returning);
+        fleeState.AddTransition(Transition.Killed, FSMStateID.Dead);
+
+        DeadState deadState = new DeadState(this);
+
 
         AddFSMState(returnState);
         AddFSMState(patrolState);
         AddFSMState(scanState);
+        AddFSMState(suspiciousState);
+        AddFSMState(fleeState);
+        AddFSMState(deadState);
     }
     #endregion
 

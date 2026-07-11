@@ -1237,6 +1237,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 3483483745519294903, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4334082760892777223, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
       propertyPath: m_Name
       value: Enemy_Cultist
@@ -1324,6 +1328,22 @@ PrefabInstance:
     - target: {fileID: 6720456808394574984, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7200281791329020679, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8101061798437967324, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: decayDelay
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8101061798437967324, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: awarenessDecayRate
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8101061798437967324, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
+      propertyPath: hearingMinAwareness
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 8101061798437967324, guid: 41ab1ee58b9d7b94483c4f0dfe19b0db, type: 3}
       propertyPath: visionSensitivity.m_Curve.Array.size

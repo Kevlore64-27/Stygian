@@ -386,9 +386,9 @@ MonoBehaviour:
   playerInputHandler: {fileID: 2075880976}
   hoverText: {fileID: 1049646059}
   playerDetectionSource: {fileID: 0}
-  walkDetectionVolume: 2
+  walkDetectionVolume: 3
   crouchDetectionVolume: 1
-  sprintDetectionVolume: 3
+  sprintDetectionVolume: 5
   footstepAudioPrefab: {fileID: 5660147657817913825, guid: b701e09539ff0ba4095574470f349595, type: 3}
   walkSpeed: 4
   sprintMultiplier: 1.8
@@ -830,6 +830,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 254c9c3aa2a9d7d43bcb8e4eaa5b0aa3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DetectableTargetManager
+  allTargets: []
 --- !u!1 &1049646057
 GameObject:
   m_ObjectHideFlags: 0
@@ -1178,7 +1179,7 @@ Camera:
   m_Depth: 1
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 128
+    m_Bits: 160
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
