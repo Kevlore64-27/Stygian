@@ -130,7 +130,11 @@ public class AwarenessSystem : MonoBehaviour
     public virtual void ReportCanHear(GameObject source, Vector3 location, EHeardSoundCategory category, float intensity)
     {
         float awareness = intensity * hearAwareBuildRate *Time.deltaTime;
-        UpdateAIAwareness(source, null, location, awareness, hearingMinAwareness);
+
+        if (category == EHeardSoundCategory.Roar)
+            UpdateAIAwareness(source, null, location, awareness, 2);
+        else
+            UpdateAIAwareness(source, null, location, awareness, hearingMinAwareness);
     }
 
     public virtual void ReportCanSee(DetectableTarget seen)
@@ -175,23 +179,27 @@ public class AwarenessSystem : MonoBehaviour
 
     private void UpdateIndicator(GameObject targetGO)
     {
+        if (!targetGO.CompareTag("Player"))
+            return;
+
+
         if (targetDic[targetGO].awareness < 0.05)
         {
-            enemyScript.IndicatorParent.transform.localScale = Vector3.zero;
+            enemyScript.IndicatorParent.SetActive(false);
             enemyScript.S_N_Indicator.transform.localScale = Vector3.zero;
             enemyScript.N_D_Indicator.transform.localScale = Vector3.zero;
 
         }
         else if (targetDic[targetGO].awareness <= 1)
         {
-            enemyScript.IndicatorParent.transform.localScale = Vector3.one;
+            enemyScript.IndicatorParent.SetActive(true);
             enemyScript.S_N_Indicator.transform.localScale = new Vector3(1, targetDic[targetGO].awareness, 1);
             enemyScript.N_D_Indicator.transform.localScale = Vector3.zero;
 
         }
         else if (targetDic[targetGO].awareness > 1)
         {
-            enemyScript.IndicatorParent.transform.localScale = Vector3.one;
+            enemyScript.IndicatorParent.SetActive(true);
             enemyScript.S_N_Indicator.transform.localScale = Vector3.one;
             enemyScript.N_D_Indicator.transform.localScale = new Vector3(1, targetDic[targetGO].awareness - 1, 1);
         }

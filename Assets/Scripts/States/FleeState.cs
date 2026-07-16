@@ -17,7 +17,17 @@ public class FleeState : FSMState
 
     public override void EnterStateInit()
     {
+        try
+        {
+            enemyAI.StopCoroutine(enemyAI.rotateCoroutine);
+        }
+        catch { }
 
+        enemyAI.rotateCoroutine = null;
+        enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathIndex, enemyAI.gameObject);
+        enemyAI.StartCoroutine(enemyAI.rotateHeadToCenter());
+
+        //TODO: hideslot manager
     }
 
     public override void Reason(Transform player, Transform npc)

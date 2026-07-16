@@ -10,14 +10,31 @@ public class DeadState : FSMState
     {
         stateID = FSMStateID.Dead;
 
-        curRotSpeed = 4.0f;
+        curRotSpeed = 0.0f;
 
         enemyAI = enemyScript;
     }
 
     public override void EnterStateInit()
     {
+        enemyAI.agent.isStopped = true;
+        enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathIndex, enemyAI.gameObject);
 
+        //do death animations here
+        enemyAI.StopAllCoroutines();
+        
+        if (enemyAI is MonsterAI) 
+        {
+            AISensorManager.Instance.OnSoundEmitted(enemyAI.gameObject, enemyAI.gameObject.transform.position, EHeardSoundCategory.DeathRattle, enemyAI.rank);
+        }
+
+        if (enemyAI.GetComponent<DetectableTarget>()  != null) 
+            DetectableTargetManager.Instance.Unregister(enemyAI.GetComponent<DetectableTarget>());
+
+        if (enemyAI.GetComponent<AudioSensor>() != null)
+            AISensorManager.Instance.Unregister(enemyAI.GetComponent<AudioSensor>());
+
+        enemyAI.GetComponent<Renderer>().material.color = Color.black;
     }
 
     public override void Reason(Transform player, Transform npc)

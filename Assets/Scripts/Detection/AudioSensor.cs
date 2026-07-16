@@ -23,10 +23,19 @@ public class AudioSensor : MonoBehaviour
 
     public void OnHeardSound(GameObject source, Vector3 location, EHeardSoundCategory category, float intensity)
     {
-        if (Vector3.Distance(location, linkedAI.viewCone.transform.position) > linkedAI.hearingRange)
-            return;
-        if (source.CompareTag(gameObject.tag))
-            return;
+        //sound categories in this if statement are always heard, regardless of distance
+        if (category != EHeardSoundCategory.Roar)
+        {
+            if (Vector3.Distance(location, linkedAI.viewCone.transform.position) > linkedAI.hearingRange)
+                return;
+        }
+
+        //sound categories in this if statement have interaction between friendly AND hostile factions
+        if (category != EHeardSoundCategory.DeathRattle)
+        {
+            if (source.CompareTag(gameObject.tag))
+                return;
+        }
 
         linkedAI.ReportCanHear(source, location, category, intensity);
     }

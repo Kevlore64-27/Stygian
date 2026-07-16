@@ -6,7 +6,9 @@ public enum EHeardSoundCategory
 {
     FootStep,
     Jump,
-    Distraction
+    Distraction,
+    Roar,
+    DeathRattle
 }
 
 public class AISensorManager : MonoBehaviour
