@@ -169,17 +169,22 @@ public class Enemy : AdvancedFSM, ISaveable
 
         fear = Mathf.Clamp(fear + fearChangeValue * modifier, 0f, 100f);
 
-        // "oh shit my boss is running! I gotta get outta here!!"
-        if (superiorScript.CurrentStateID == FSMStateID.Fleeing)
+        if (superiorScript != null)
         {
-            superiorInRange = false;
-            fear = Mathf.Clamp(fear + onSuperiorFleeFearChange, 0f, 100f);
-            PerformTransition(Transition.Flee);
+            // "oh shit my boss is running! I gotta get outta here!!"
+            if (superiorScript.CurrentStateID == FSMStateID.Fleeing)
+            {
+                superiorInRange = false;
+                fear = Mathf.Clamp(fear + onSuperiorFleeFearChange, 0f, 100f);
+                PerformTransition(Transition.Flee);
+            }
+
         }
+        else
+            if (CurrentStateID != FSMStateID.Fleeing && fear > fearThreshholdHigh)
+                PerformTransition(Transition.Flee);
 
 
-        if (CurrentStateID != FSMStateID.Fleeing && fear > fearThreshholdHigh)
-            PerformTransition(Transition.Flee);
     }
     
     // TODO: fear decay should stop when something treatenning is nearby
@@ -393,7 +398,7 @@ public class Enemy : AdvancedFSM, ISaveable
         yield return new WaitForSeconds(delayLength);
 
         agent.isStopped = false;
-        if(CurrentStateID != FSMStateID.Returning || CurrentStateID != FSMStateID.Fleeing)
+        if(CurrentStateID != FSMStateID.Returning && CurrentStateID != FSMStateID.Fleeing)
         {
             if (CurrentState.GetOutputState(targetTransition) == FSMStateID.None)
                 Debug.LogError("Attempted delayed transition from " + CurrentState + " via " + targetTransition + " transition, But something went wrong");

@@ -34,7 +34,7 @@ public class DeadState : FSMState
         if (enemyAI.GetComponent<AudioSensor>() != null)
             AISensorManager.Instance.Unregister(enemyAI.GetComponent<AudioSensor>());
 
-        enemyAI.GetComponent<Renderer>().material.color = Color.black;
+        //enemyAI.GetComponent<Renderer>().material.color = Color.black;
     }
 
     public override void Reason(Transform player, Transform npc)

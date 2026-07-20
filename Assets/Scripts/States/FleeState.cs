@@ -31,8 +31,8 @@ public class FleeState : FSMState
         enemyAI.currentPathSlot = 0;
         enemyAI.currentPathIndex = 0;
 
-        currentHideSlot = enemyAI.hideSlotManager.ReserveSlotAtRange(enemyAI.gameObject, enemyAI.fleeDistance);
-        //currentHideSlot = enemyAI.hideSlotManager.ReserveClosestSlot(enemyAI.gameObject);
+        //currentHideSlot = enemyAI.hideSlotManager.ReserveSlotAtRange(enemyAI.gameObject, enemyAI.fleeDistance);
+        currentHideSlot = enemyAI.hideSlotManager.ReserveClosestSlot(enemyAI.gameObject);
         destPos = enemyAI.hideSlotManager.destinationPositions[currentHideSlot].transform.position;
     }
 
