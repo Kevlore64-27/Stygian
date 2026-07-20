@@ -603,8 +603,9 @@ MonoBehaviour:
   onLostDetectFearChange: 5
   onLostSusFearChange: 0
   onFullyLostFearChange: -5
-  secUntilGiveUp: 0
-  rankCheckDelay: 0
+  fleeDistance: 5
+  secUntilGiveUp: 5
+  rankCheckDelay: 10
   audioBlockedBy:
     serializedVersion: 2
     m_Bits: 0
@@ -620,6 +621,7 @@ MonoBehaviour:
   viewCone: {fileID: 604789747526154957}
   patrolSlotManager: {fileID: 0}
   huntSlotManager: {fileID: 0}
+  hideSlotManager: {fileID: 0}
   superiorInRange: 0
   rankCheckRange: 5
   superiorInRangeFearModifier: 0.5
@@ -630,6 +632,7 @@ MonoBehaviour:
   investigateTarget: {fileID: 0}
   currentPathSlot: -1
   currentHuntSlot: -1
+  currentHideSlot: 0
   currentPathIndex: 0
   reversePath: 0
   seenPlayer: 0

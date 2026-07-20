@@ -31,7 +31,7 @@ public abstract class FSMState
         }
 
         map.Add(transition, id);
-        Debug.Log("Added : " + transition + " with ID : " + id);
+        //Debug.Log("Added : " + transition + " with ID : " + id);
     }
 
     public void DeleteTransition(Transition transition) 

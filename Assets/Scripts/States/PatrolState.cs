@@ -15,6 +15,9 @@ public class PatrolState : FSMState
 
     public override void EnterStateInit()
     {
+        enemyAI.hideSlotManager.ReleaseSlot(enemyAI.currentHideSlot, enemyAI.gameObject);
+        enemyAI.currentHideSlot = 0;   
+
         currentPath = enemyAI.patrolSlotManager.destinationPositions[enemyAI.currentPathSlot].GetComponent<Path>();
         destPos = currentPath.pathPoints[enemyAI.currentPathIndex].transform.position;
     }

@@ -25,10 +25,12 @@ class TrackedTarget
         timeOfDetection = Time.time;
         awareness = Mathf.Clamp(Mathf.Max(awareness, minAwareness) + newAwareness, 0f, 2f);
 
-        Debug.Log("Updating: Awareness is now " + awareness);
-        if (oldAwareness < 2f && newAwareness >= 2f)
+        //Debug.Log("Updating: Awareness is now " + awareness);
+        if (oldAwareness < 2f && awareness >= 2f)
             return true;
-        if (oldAwareness < 1f && newAwareness >= 1f)
+        if (oldAwareness < 1f && awareness >= 1f)
+            return true;
+        if (oldAwareness == 0f && awareness >= minAwareness)
             return true;
 
         return false;
@@ -67,7 +69,7 @@ public class AwarenessSystem : MonoBehaviour
     [SerializeField] float decayDelay = 0.2f;
     [SerializeField] float awarenessDecayRate = 0.1f;
 
-    Dictionary<GameObject, TrackedTarget> targetDic = new Dictionary<GameObject, TrackedTarget>();
+    [SerializeField] Dictionary<GameObject, TrackedTarget> targetDic = new Dictionary<GameObject, TrackedTarget>();
     List<GameObject> toCleanup;
     Coroutine cleanupCoroutine;
     Enemy enemyScript;
@@ -95,7 +97,7 @@ public class AwarenessSystem : MonoBehaviour
             {
                 if (targetDic[targetGO].DecayAwareness(decayDelay, awarenessDecayRate * Time.deltaTime))
                 {
-                    if (targetDic[targetGO].awareness <= 0f)
+                    if (targetDic[targetGO].awareness <= 0.4f)
                     {
                         enemyScript.OnFullyLost();
                         toCleanup.Add(targetGO);
@@ -118,9 +120,14 @@ public class AwarenessSystem : MonoBehaviour
                 yield return null;
             }
 
-            foreach (var targetGO in toCleanup)
+            
+            foreach (GameObject targetGO in toCleanup)
+            {
                 targetDic.Remove(targetGO);
+                DebugText.Instance.debugText.text += "\n" + targetGO.name;
+            }
 
+            toCleanup.Clear();
             yield return null;
         }
     }
@@ -157,6 +164,7 @@ public class AwarenessSystem : MonoBehaviour
         if (!targetDic.ContainsKey(targetGO))
             targetDic[targetGO] = new TrackedTarget();
 
+
         //update awareness and check for threshhold changes
         if(targetDic[targetGO].UpdateTargetAwareness(target, position, awareness, minAwareness))
         {
@@ -167,7 +175,7 @@ public class AwarenessSystem : MonoBehaviour
             else
                 enemyScript.OnSuspicious();
 
-                //Debug.Log("Threshold change for " + gameObject.name);
+            Debug.LogWarning("Threshold change for " + gameObject.name);
         }
 
         //check if the player is the current target, and if they are, update the indicator
@@ -175,6 +183,21 @@ public class AwarenessSystem : MonoBehaviour
         {
             UpdateIndicator(targetGO);
         }
+
+
+        
+    }
+
+    private void LateUpdate()
+    {
+        DebugText.Instance.debugText.text += "\nAwareness List:";
+        foreach (GameObject target in targetDic.Keys)
+            DebugText.Instance.debugText.text += "\n" + target.name + " | " + targetDic[target].awareness;
+
+        DebugText.Instance.debugText.text += "\nAwareness Removal List:";
+        foreach (GameObject target in toCleanup)
+            DebugText.Instance.debugText.text += "\n" + target.name;
+
     }
 
     private void UpdateIndicator(GameObject targetGO)

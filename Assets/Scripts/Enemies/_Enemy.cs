@@ -27,14 +27,14 @@ public class Enemy : AdvancedFSM, ISaveable
     }
 
     [Header("Fear")]
-    [SerializeField] public float fear;
-    [SerializeField] [Range(0, 100)] public int fearThreshholdLow;
-    [SerializeField] [Range(0, 100)] public int fearThreshholdHigh;
+    [SerializeField][Range(0, 100)] public float fear;
+    [SerializeField][Range(0, 100)] public int fearThreshholdLow;
+    [SerializeField][Range(0, 100)] public int fearThreshholdHigh;
 
     // values for fear change when the enemy is made more aware of a presence
-    [SerializeField] public float onSusFearChange;              //recomended + value, as the enemy is not neccissarily confident that they even saw anything
-    [SerializeField] public float onNoticedFearChange;          //recomended + value for cultists, as anything that isnt the player will be terrifying to witness. - otherwise
-    [SerializeField] public float onDetectFearChange;           //recomended minor + value or no change, as enemy is now certain of what they are up against
+    [SerializeField] public float onSusFearChange;              // recomended + value, as the enemy is not neccissarily confident that they even saw anything
+    [SerializeField] public float onNoticedFearChange;          // recomended + value for cultists, as anything that isnt the player will be terrifying to witness. - otherwise
+    [SerializeField] public float onDetectFearChange;           // recomended minor + value or no change, as enemy is now certain of what they are up against
 
     //how much fear is changed by the enemy discovering that a target is actually the player
     [SerializeField] public float onDetectPlayerFearChange;
@@ -44,7 +44,24 @@ public class Enemy : AdvancedFSM, ISaveable
     [SerializeField] public float onLostSusFearChange;          // recomended minor + value or no change, as the enemy is not certain that the danger has passed
     [SerializeField] public float onFullyLostFearChange;        // recomended minor - value, as whatever was there is probably gone now 
 
+    [SerializeField] public float onSeePlayerFearChange;
+    [SerializeField] public float onSuperiorFleeFearChange;
+
+    //prefered minimum distance for this enemy to run before finding a hiding spot
+
+    [SerializeField][Min(1f)] public float fleeDistance;
+
+    //rates of fear Decay
+    [SerializeField] public float fearDecayRate_Hiding;
+    [SerializeField] public float fearDecayRate_Idle;
+    [SerializeField] public float fearDecayMod_NearSuperior = 1.5f;
+
+    [HideInInspector] public float currentFearDecayRate;
+    [HideInInspector] public float currentFearDecayModifier;
+
     [Header("Delays")]
+    [SerializeField] public float fearDecayDelay = 5;
+    [SerializeField] public float timeBetweenFearDecay = 1;
     [SerializeField] public float secUntilGiveUp;
     [SerializeField] public float rankCheckDelay;
 
@@ -53,8 +70,8 @@ public class Enemy : AdvancedFSM, ISaveable
     [SerializeField] public float hearingRange;
 
     [SerializeField] public float visionRadius;
-    [Range(0, 360)]
-    [SerializeField] public float visionAngle;
+    
+    [SerializeField][Range(0, 360)] public float visionAngle;
 
 
 
@@ -66,26 +83,30 @@ public class Enemy : AdvancedFSM, ISaveable
     [SerializeField] private TMP_Text stateText;
     [SerializeField] private TMP_Text feedbackDisplay;
     [SerializeField] public GameObject viewCone;
+    [SerializeField] public Enemy superiorScript = null;
 
     [Header("Slot Managers")]
     [SerializeField] public SlotManager patrolSlotManager;
     [SerializeField] public SlotManager huntSlotManager;
+    [SerializeField] public SlotManager hideSlotManager;
 
     [Header("Rank")]
     public bool superiorInRange = false;
     public float rankCheckRange;
     public float superiorInRangeFearModifier;
-    public float superiorInRangeLowThresh;
-    public float superiorInRangeHighThresh;
+    //public float superiorInRangeLowThresh;
+    //public float superiorInRangeHighThresh;
 
 
     [HideInInspector] public int rank;
+    [HideInInspector] public bool hiding;
 
     [HideInInspector] public NavMeshAgent agent;
     [HideInInspector] public GameObject investigateTarget;
 
     [HideInInspector] public int currentPathSlot = 0;
     [HideInInspector] public int currentHuntSlot = 0;
+    [HideInInspector] public int currentHideSlot = 0;
     [HideInInspector] public int currentPathIndex = 0;
     [HideInInspector] public bool reversePath = false;
 
@@ -97,10 +118,11 @@ public class Enemy : AdvancedFSM, ISaveable
     [HideInInspector] public Quaternion initialRotation;
 
     [HideInInspector] public Coroutine rotateCoroutine = null;
-    [HideInInspector] public Coroutine rankCheck = null;
+    [HideInInspector] public Coroutine rankCheckCoroutine = null;
+    [HideInInspector] public Coroutine fearDecayCoroutine = null;
 
 
-    AwarenessSystem awareness;
+    protected AwarenessSystem awareness;
 
     private void Awake()
     {
@@ -109,16 +131,25 @@ public class Enemy : AdvancedFSM, ISaveable
 
     protected void Initialize()
     {
-        if (rankCheck  != null)
+        if (rankCheckCoroutine != null)
         {
-            StopCoroutine(rankCheck);
-            rankCheck = null;
+            StopCoroutine(rankCheckCoroutine);
+            rankCheckCoroutine = null;
         }
+        rankCheckCoroutine = StartCoroutine(CheckRank());
 
-        rankCheck = StartCoroutine(CheckRank());
+        currentFearDecayRate = fearDecayRate_Idle;
+        if (fearDecayCoroutine != null)
+        {
+            StopCoroutine(fearDecayCoroutine);
+            fearDecayCoroutine = null;
+        }
+        fearDecayCoroutine = StartCoroutine(DecayFear());
+
         initialRotation = viewCone.transform.localRotation;
         agent = GetComponent<NavMeshAgent>();
         awareness = GetComponent<AwarenessSystem>();
+
         ConstructFSM();
 
         if (this is CultistAI cultist)
@@ -129,21 +160,83 @@ public class Enemy : AdvancedFSM, ISaveable
             rank = -1;
 
     }
+    
+    public virtual void ChangeFear(float fearChangeValue)
+    {
+        float modifier = 1;
+        if (superiorInRange)
+            modifier = superiorInRangeFearModifier;
 
+        fear = Mathf.Clamp(fear + fearChangeValue * modifier, 0f, 100f);
+
+        // "oh shit my boss is running! I gotta get outta here!!"
+        if (superiorScript.CurrentStateID == FSMStateID.Fleeing)
+        {
+            superiorInRange = false;
+            fear = Mathf.Clamp(fear + onSuperiorFleeFearChange, 0f, 100f);
+            PerformTransition(Transition.Flee);
+        }
+
+
+        if (CurrentStateID != FSMStateID.Fleeing && fear > fearThreshholdHigh)
+            PerformTransition(Transition.Flee);
+    }
+    
+    // TODO: fear decay should stop when something treatenning is nearby
+    public virtual IEnumerator DecayFear()
+    {
+        while (true)
+        {
+            if (CurrentStateID == FSMStateID.Dead)
+                StopCoroutine(fearDecayCoroutine);
+
+
+            float pastFear = fear;
+            yield return new WaitForSeconds(timeBetweenFearDecay);
+
+            //wait to decay fear until the creature feels safe
+            if (CurrentStateID == FSMStateID.Fleeing && !hiding)
+                yield return new WaitUntil(() => hiding);
+
+            //make sure that fear hasnt risen in the delay period
+
+            //Debug.LogWarning("past Fear: " + pastFear + " || current Fear: " + fear);
+            if (pastFear >= fear || superiorInRange)
+            {
+                if (hiding)
+                    currentFearDecayRate = fearDecayRate_Hiding;
+                else
+                    currentFearDecayRate = fearDecayRate_Idle;
+
+                if (superiorInRange)
+                    currentFearDecayModifier = fearDecayMod_NearSuperior;
+                else
+                    currentFearDecayModifier = 1;
+
+                ChangeFear(-currentFearDecayRate * currentFearDecayModifier);
+
+                yield return null;
+            }
+            else
+                yield return new WaitForSeconds(fearDecayDelay);
+
+            yield return null;
+        }
+    }
 
     protected virtual IEnumerator CheckRank()
     {
         while (true) 
         {
             // if this enemy is dead, it doesnt care if it has friends nearby
-            if (CurrentState.ID == FSMStateID.Dead)
-                StopCoroutine(rankCheck);
+            if (CurrentStateID == FSMStateID.Dead)
+                StopCoroutine(rankCheckCoroutine);
 
             // if this enemy is already fleeing, its fear is too high and its panicking, so it probably cant identify rank
-            if (CurrentState.ID == FSMStateID.Fleeing)
+            if (CurrentStateID == FSMStateID.Fleeing)
             {
                 superiorInRange = false;
-                yield return new WaitUntil(() => CurrentState.ID != FSMStateID.Fleeing);
+                yield return new WaitUntil(() => CurrentStateID != FSMStateID.Fleeing);
             }
             else
             {
@@ -156,23 +249,31 @@ public class Enemy : AdvancedFSM, ISaveable
 
                         if (this is CultistAI cultist && (int)cultist.cultistRank < (int)c.GetComponent<CultistAI>().cultistRank)
                         {
+                            superiorScript = c.GetComponent<CultistAI>();
                             superiorInRange = true;
                             break;
                         }
                         else
+                        {
+                            superiorScript = null;
                             superiorInRange = false;
+                        }
                     }
                     else if (c.gameObject.CompareTag(gameObject.tag) && gameObject.tag == "Monster")
                     {
-                        /*
+                        
                         if (this is MonsterAI monster && (int)monster.monsterRank < (int)c.GetComponent<MonsterAI>().monsterRank)
                         {
+                            superiorScript = c.GetComponent<MonsterAI>();
                             superiorInRange = true;
                             break;
                         }
                         else
+                        {
+                            superiorScript = null;
                             superiorInRange = false;
-                        */
+                        }
+                        
                     }
                 }
             }
@@ -213,60 +314,76 @@ public class Enemy : AdvancedFSM, ISaveable
     #endregion
 
     #region Awareness
+
+    //TODO: consider adding a callout system to this
     public virtual void ReportCanHear(GameObject source, Vector3 location, EHeardSoundCategory category, float intensity)
     {
-        awareness.ReportCanHear(source, location, category, intensity);
-        Debug.Log("Heard Sound " + category + " at " + location + " with intensity of " + intensity);
+        //this creature doesnt really care about noises its friends make
+        if (!source.CompareTag(gameObject.tag))
+        {
+            awareness.ReportCanHear(source, location, category, intensity);
+
+        }
+        //Debug.Log("Heard Sound " + category + " at " + location + " with intensity of " + intensity);
     }
 
     public virtual void ReportCanSee(DetectableTarget target)
     {
         awareness.ReportCanSee(target);
-        Debug.Log("Saw" + target.gameObject.name);
+
+        // only run if faction is different
+        if (!target.gameObject.CompareTag(gameObject.tag)) 
+        {
+            Debug.Log("Saw" + target.gameObject.name);
+        }
     }
 
     public void OnSuspicious()
     {
         feedbackDisplay.text = "...What was that...?";
 
-        fear += onSusFearChange;
+        ChangeFear(onSusFearChange);
+
     }
 
     public void OnDetected(GameObject target)
     {
         feedbackDisplay.text = "There you are " + target.name + "!";
 
-        fear += onNoticedFearChange;
+        ChangeFear(onNoticedFearChange);
     }
 
     public void OnFullDetect(GameObject target)
     {
         feedbackDisplay.text = "I have you now " + target.name;
 
+        ChangeFear(onDetectFearChange);
         fear += onDetectFearChange;
+        fear = Mathf.Clamp(fear, 0f, 100f);
     }
 
     public void OnLostDetect(GameObject target)
     {
         feedbackDisplay.text = "Where are you " + target.name;
 
-        fear += onLostDetectFearChange;
+        ChangeFear(onLostDetectFearChange);
     }
 
     public void OnLostSuspicious()
     {
         feedbackDisplay.text = "Where did they go...";
 
-        fear += onLostSusFearChange;
+        ChangeFear(onLostSusFearChange);
     }
 
     public void OnFullyLost()
     {
         feedbackDisplay.text = "Huh... I guess they got away...";
 
-        fear += onFullyLostFearChange;
+        ChangeFear(onFullyLostFearChange);
 
-        StartCoroutine(DelayTransition(secUntilGiveUp, Transition.ContinuePatrol));
+        if (CurrentStateID != FSMStateID.Fleeing)
+            StartCoroutine(DelayTransition(secUntilGiveUp, Transition.ContinuePatrol));
     }
     #endregion
 
@@ -276,9 +393,12 @@ public class Enemy : AdvancedFSM, ISaveable
         yield return new WaitForSeconds(delayLength);
 
         agent.isStopped = false;
-        if(CurrentState.ID != FSMStateID.Returning || CurrentState.ID != FSMStateID.Fleeing)
+        if(CurrentStateID != FSMStateID.Returning || CurrentStateID != FSMStateID.Fleeing)
         {
-            PerformTransition(targetTransition);
+            if (CurrentState.GetOutputState(targetTransition) == FSMStateID.None)
+                Debug.LogError("Attempted delayed transition from " + CurrentState + " via " + targetTransition + " transition, But something went wrong");
+            else
+                PerformTransition(targetTransition);
         }
     }
 
@@ -301,7 +421,7 @@ public class Enemy : AdvancedFSM, ISaveable
     {
         string state = "NONE";
 
-        switch (CurrentState.ID)
+        switch (CurrentStateID)
         {
             case FSMStateID.Patrolling:
                 state = "PATROLLING";

@@ -90,7 +90,48 @@ public class SlotManager : MonoBehaviour
 
         return slotIndex;
     }
+    public int ReserveSlotAtRange(GameObject qAgent, float desiredDistance)
+    {
+        if (qAgent == null) { return -1; }
 
+        int slotIndex = -1;
+        float shortestDistance = Mathf.Infinity;
+
+        for (int i = 0; i < slotsAroundObject.Count; i++)
+        {
+            //check that the slot is empty
+            if (slotsAroundObject[i] == null)
+            {
+                Vector3 slotPosition = GetSlotPosition(i);
+                float distance = (slotPosition = qAgent.transform.position).sqrMagnitude;
+
+                //if the distance is farther than the desired minimum, return that slot
+                if (distance < desiredDistance)
+                {
+                    if (distance < shortestDistance)
+                    {
+                        shortestDistance = distance;
+                        slotIndex = i;
+                    }
+                }
+            }
+        }
+
+        if (slotIndex != -1)
+        {
+            slotsAroundObject[slotIndex] = qAgent;
+            if (destinationPositions[slotIndex] == null)
+                destinationOccupants.Add(destinationPositions[slotIndex], qAgent);
+        }
+        else    
+        {
+            //if there still isnt a chosen slot, we try again, using the regular reserve
+            slotIndex = ReserveClosestSlot(qAgent);
+        }
+
+
+        return slotIndex;
+    }
     public int ReserveClosestSlot(GameObject qAgent)
     {
         if (qAgent == null) { return -1; }

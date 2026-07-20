@@ -37,7 +37,7 @@ public class AdvancedFSM : FSM
     private List<FSMState> fsmStates;
 
     private FSMStateID currentStateID;
-    public FSMStateID CurrenntStateID{ get { return currentStateID; } }
+    public FSMStateID CurrentStateID{ get { return currentStateID; } }
 
     private FSMState currentState;
     public FSMState CurrentState { get { return currentState;}  }
