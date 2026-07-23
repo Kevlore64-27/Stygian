@@ -110,6 +110,8 @@ public class Enemy : AdvancedFSM, ISaveable
     [HideInInspector] public int currentPathIndex = 0;
     [HideInInspector] public bool reversePath = false;
 
+    [HideInInspector] public Vector3 investPos;
+
     [HideInInspector] public bool seenPlayer = false;
     [HideInInspector] public bool seenEnemy = false;
     [HideInInspector] public bool heardPlayer = false;
@@ -122,7 +124,7 @@ public class Enemy : AdvancedFSM, ISaveable
     [HideInInspector] public Coroutine fearDecayCoroutine = null;
 
 
-    protected AwarenessSystem awareness;
+    [HideInInspector] public AwarenessSystem awareness;
 
     private void Awake()
     {
@@ -161,8 +163,10 @@ public class Enemy : AdvancedFSM, ISaveable
 
     }
     
-    public virtual void ChangeFear(float fearChangeValue)
+    public bool ChangeFear(float fearChangeValue)
     {
+        bool canTransition = true;
+
         float modifier = 1;
         if (superiorInRange)
             modifier = superiorInRangeFearModifier;
@@ -177,14 +181,18 @@ public class Enemy : AdvancedFSM, ISaveable
                 superiorInRange = false;
                 fear = Mathf.Clamp(fear + onSuperiorFleeFearChange, 0f, 100f);
                 PerformTransition(Transition.Flee);
+                canTransition = false;
             }
 
         }
         else
             if (CurrentStateID != FSMStateID.Fleeing && fear > fearThreshholdHigh)
+            {
                 PerformTransition(Transition.Flee);
+                canTransition = false;
+            }
 
-
+        return canTransition;
     }
     
     // TODO: fear decay should stop when something treatenning is nearby
@@ -343,12 +351,14 @@ public class Enemy : AdvancedFSM, ISaveable
         }
     }
 
-    public void OnSuspicious()
+    public void OnSuspicious(Vector3 soundLocation)
     {
         feedbackDisplay.text = "...What was that...?";
 
-        ChangeFear(onSusFearChange);
-
+        investPos = soundLocation;
+        //ChangeFear(onSusFearChange);
+        if ( ChangeFear(onSusFearChange) && CurrentStateID != FSMStateID.Fleeing && CurrentStateID != FSMStateID.Suspicious && CurrentStateID != FSMStateID.Investigating)
+            PerformTransition(Transition.HearsNoise);
     }
 
     public void OnDetected(GameObject target)
@@ -387,23 +397,24 @@ public class Enemy : AdvancedFSM, ISaveable
 
         ChangeFear(onFullyLostFearChange);
 
-        if (CurrentStateID != FSMStateID.Fleeing)
-            StartCoroutine(DelayTransition(secUntilGiveUp, Transition.ContinuePatrol));
+        //if (CurrentStateID != FSMStateID.Returning && CurrentStateID != FSMStateID.Fleeing && CurrentStateID != FSMStateID.Scanning)
+            //StartCoroutine(DelayTransition(secUntilGiveUp, Transition.ContinuePatrol));
     }
     #endregion
 
-    IEnumerator DelayTransition(float delayLength, Transition targetTransition)
+    public IEnumerator DelayTransition(float delayLength, Transition targetTransition)
     {
-        agent.isStopped = true;
-        yield return new WaitForSeconds(delayLength);
-
-        agent.isStopped = false;
-        if(CurrentStateID != FSMStateID.Returning && CurrentStateID != FSMStateID.Fleeing)
+        if (CurrentState.GetOutputState(targetTransition) == FSMStateID.None)
+            Debug.LogWarning("Attempted delayed transition from " + CurrentState + " via " + targetTransition + " transition, But something went wrong");
+        else
         {
-            if (CurrentState.GetOutputState(targetTransition) == FSMStateID.None)
-                Debug.LogError("Attempted delayed transition from " + CurrentState + " via " + targetTransition + " transition, But something went wrong");
-            else
-                PerformTransition(targetTransition);
+            Debug.Log("Waiting " + delayLength + " seconds to perform transition");
+            agent.isStopped = true;
+            yield return new WaitForSeconds(delayLength);
+
+            Debug.Log("performing transition" + targetTransition);
+            PerformTransition(targetTransition);
+            agent.isStopped = false;
         }
     }
 
@@ -484,7 +495,7 @@ public class Enemy : AdvancedFSM, ISaveable
         suspiciousState.AddTransition(Transition.Killed, FSMStateID.Dead);
 
         FleeState fleeState = new FleeState(this);
-        fleeState.AddTransition(Transition.ContinuePatrol, FSMStateID.Returning);
+        fleeState.AddTransition(Transition.FoundNothing, FSMStateID.Returning);
         fleeState.AddTransition(Transition.Killed, FSMStateID.Dead);
 
         DeadState deadState = new DeadState(this);

@@ -18,7 +18,7 @@ public class AISensorManager : MonoBehaviour
     {
         get
         {
-            if (!instance) instance = FindAnyObjectByType<AISensorManager>();
+            if (instance == null) instance = FindAnyObjectByType<AISensorManager>();
             return instance;
         }
     }

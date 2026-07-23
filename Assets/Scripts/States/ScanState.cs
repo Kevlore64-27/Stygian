@@ -32,7 +32,6 @@ public class ScanState : FSMState
 
     public override void Reason(Transform player, Transform npc)
     {
-        //Debug.LogWarning("TODO: allow states to notice player and enemies");
     }
 
     public override void Act(Transform player, Transform npc)
@@ -65,7 +64,7 @@ public class ScanState : FSMState
         targetRotation = Quaternion.Euler(0, -SYMETRICAL_SCAN_ANGLE, 0) * enemyAI.viewCone.transform.rotation;
         while (Quaternion.Angle(enemyAI.viewCone.transform.rotation, targetRotation) > 0.01f)
         {
-            toRotate.rotation = Quaternion.RotateTowards(toRotate.rotation, targetRotation, curRotSpeed);
+            toRotate.rotation = Quaternion.Slerp(toRotate.rotation, targetRotation, curRotSpeed * Time.deltaTime);
             yield return null;
         }
         yield return new WaitForSeconds(2);
@@ -74,7 +73,7 @@ public class ScanState : FSMState
         targetRotation = Quaternion.Euler(0, SYMETRICAL_SCAN_ANGLE * 2, 0) * enemyAI.viewCone.transform.rotation;
         while (Quaternion.Angle(enemyAI.viewCone.transform.rotation, targetRotation) > 0.01f)
         {
-            toRotate.rotation = Quaternion.RotateTowards(toRotate.rotation, targetRotation, curRotSpeed);
+            toRotate.rotation = Quaternion.Slerp(toRotate.rotation, targetRotation, curRotSpeed * Time.deltaTime);
             yield return null;
         }
         yield return new WaitForSeconds(2);
@@ -83,7 +82,7 @@ public class ScanState : FSMState
         targetRotation = Quaternion.Euler(0, -SYMETRICAL_SCAN_ANGLE, 0) * enemyAI.viewCone.transform.rotation;
         while (Quaternion.Angle(enemyAI.viewCone.transform.rotation, targetRotation) > 0.01f)
         {
-            toRotate.rotation = Quaternion.RotateTowards(toRotate.rotation, targetRotation, curRotSpeed);
+            toRotate.rotation = Quaternion.Slerp(toRotate.rotation, targetRotation, curRotSpeed * Time.deltaTime);
             yield return null;
         }
         yield return new WaitForSeconds(2);

@@ -422,6 +422,7 @@ MonoBehaviour:
   destinationPositions:
   - {fileID: 1117607503}
   - {fileID: 1060777697}
+  - {fileID: 831371745}
   distance: 4
 --- !u!4 &207384443
 Transform:

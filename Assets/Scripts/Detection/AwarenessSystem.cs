@@ -67,7 +67,7 @@ public class AwarenessSystem : MonoBehaviour
     [SerializeField] float hearAwareBuildRate = 1f;
 
     [SerializeField] float decayDelay = 0.2f;
-    [SerializeField] float awarenessDecayRate = 0.1f;
+    [SerializeField] public float awarenessDecayRate = 0.1f;
 
     [SerializeField] Dictionary<GameObject, TrackedTarget> targetDic = new Dictionary<GameObject, TrackedTarget>();
     List<GameObject> toCleanup;
@@ -173,7 +173,7 @@ public class AwarenessSystem : MonoBehaviour
             else if (targetDic[targetGO].awareness >= 1f)
                 enemyScript.OnDetected(targetGO);
             else
-                enemyScript.OnSuspicious();
+                enemyScript.OnSuspicious(position);
 
             Debug.LogWarning("Threshold change for " + gameObject.name);
         }
@@ -216,7 +216,7 @@ public class AwarenessSystem : MonoBehaviour
         else if (targetDic[targetGO].awareness <= 1)
         {
             enemyScript.IndicatorParent.SetActive(true);
-            enemyScript.S_N_Indicator.transform.localScale = new Vector3(1, targetDic[targetGO].awareness, 1);
+            enemyScript.S_N_Indicator.transform.localScale = new Vector3(targetDic[targetGO].awareness, 1, 1);
             enemyScript.N_D_Indicator.transform.localScale = Vector3.zero;
 
         }
@@ -224,7 +224,7 @@ public class AwarenessSystem : MonoBehaviour
         {
             enemyScript.IndicatorParent.SetActive(true);
             enemyScript.S_N_Indicator.transform.localScale = Vector3.one;
-            enemyScript.N_D_Indicator.transform.localScale = new Vector3(1, targetDic[targetGO].awareness - 1, 1);
+            enemyScript.N_D_Indicator.transform.localScale = new Vector3(targetDic[targetGO].awareness -1, 1, 1);
         }
     }
 }

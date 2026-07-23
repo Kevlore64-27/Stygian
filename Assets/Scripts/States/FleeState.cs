@@ -24,6 +24,8 @@ public class FleeState : FSMState
         }
         catch { }
 
+        enemyAI.investPos = Vector3.negativeInfinity;
+
         enemyAI.rotateCoroutine = null;
         enemyAI.StartCoroutine(enemyAI.rotateHeadToCenter());
 
