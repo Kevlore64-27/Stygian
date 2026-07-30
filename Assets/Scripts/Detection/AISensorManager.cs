@@ -8,7 +8,8 @@ public enum EHeardSoundCategory
     Jump,
     Distraction,
     Roar,
-    DeathRattle
+    DeathRattle,
+    Magic
 }
 
 public class AISensorManager : MonoBehaviour

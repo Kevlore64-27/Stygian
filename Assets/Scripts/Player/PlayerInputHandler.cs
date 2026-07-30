@@ -16,6 +16,9 @@ public class PlayerInputHandler : MonoBehaviour
     [SerializeField] private string sprint = "Sprint";
     [SerializeField] private string interact = "Interact";
     [SerializeField] private string crouch = "Crouch";
+    [SerializeField] private string castSpell = "Cast";
+    [SerializeField] private string pagePrevious = "PageLeft";
+    [SerializeField] private string pageNext = "PageRight";
 
     private InputAction movementAction;
     private InputAction rotationAction;
@@ -23,6 +26,9 @@ public class PlayerInputHandler : MonoBehaviour
     private InputAction sprintAction;
     private InputAction interactAction;
     private InputAction crouchAction;
+    private InputAction castAction;
+    private InputAction pagePrevAction;
+    private InputAction pageNextAction;
 
     public Vector2 MovementInput { get; set; }
     public Vector2 RotationInput { get; set; }
@@ -30,6 +36,9 @@ public class PlayerInputHandler : MonoBehaviour
     public bool SprintTriggered { get; set; }
     public bool InteractTriggered { get; set; }
     public bool CrouchTriggered { get; set; }
+    public bool CastTriggered { get; set; }
+    public bool PagePrevTriggered { get; set; }
+    public bool PageNextTriggered { get; set; }
 
     private void Awake()
     {
@@ -40,6 +49,9 @@ public class PlayerInputHandler : MonoBehaviour
         sprintAction = mapReference.FindAction(sprint);
         interactAction = mapReference.FindAction(interact);
         crouchAction = mapReference.FindAction(crouch);
+        castAction = mapReference.FindAction(castSpell);
+        pagePrevAction = mapReference.FindAction(pagePrevious);
+        pageNextAction = mapReference.FindAction(pageNext);
 
         SubscribeActionValuesToInputEvents();
     }
@@ -113,6 +125,26 @@ public class PlayerInputHandler : MonoBehaviour
         }
         else Debug.LogError("Crouch action not found!");
 
+        if (castAction != null)
+        {
+            castAction.performed += inputInfo => CastTriggered = true;
+            castAction.canceled += inputInfo => CastTriggered = false;
+        }
+        else Debug.LogError("Cast action not found!");
+
+        if (pagePrevAction != null)
+        {
+            pagePrevAction.performed += inputInfo => PagePrevTriggered = true;
+            pagePrevAction.canceled += inputInfo => PagePrevTriggered = false;
+        }
+        else Debug.LogError("PagePrev action not found!");
+
+        if (pageNextAction != null)
+        {
+            pageNextAction.performed += inputInfo => PageNextTriggered = true;
+            pageNextAction.canceled += inputInfo => PageNextTriggered = false;
+        }
+        else Debug.LogError("PageNext action not found!");
 
     }
 }

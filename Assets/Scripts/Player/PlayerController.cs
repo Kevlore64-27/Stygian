@@ -14,6 +14,7 @@ public class PlayerController : MonoBehaviour, ISaveable
     [SerializeField] private PlayerInputHandler playerInputHandler;
     [SerializeField] private TMP_Text hoverText;
     [SerializeField] private AudioDetectionSource playerDetectionSource;
+    [SerializeField] public SpellBook playerSpellBook;
 
     [Header("Detection Parameters")]
     [SerializeField] float walkDetectionVolume;
@@ -107,6 +108,31 @@ public class PlayerController : MonoBehaviour, ISaveable
         UpdateHoverText();
         HandleInteract();
         HandleCrouch();
+        HandleSpellBook();
+    }
+
+    private void HandleSpellBook()
+    {
+        if (playerInputHandler.PageNextTriggered)
+        {
+            playerSpellBook.SelectNextSpell();
+            playerInputHandler.PageNextTriggered = false;
+        }
+
+        if (playerInputHandler.PagePrevTriggered)
+        {
+            playerSpellBook.SelectPreviousSpell();
+            playerInputHandler.PagePrevTriggered = false;
+        }
+
+        if (playerInputHandler.CastTriggered)
+        {
+            if (playerSpellBook.CheckCooldown())
+                return;
+
+            playerSpellBook.CastSelectedSpell(cam.transform);
+            playerInputHandler.CastTriggered = false;
+        }
     }
 
     private void FixedUpdate()
