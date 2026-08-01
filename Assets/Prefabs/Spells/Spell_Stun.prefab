@@ -45,7 +45,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spell_Stun
   spellName: 2
-  spellImage: {fileID: 21300000, guid: c5bd846d03b594a4c889e13358db3dbd, type: 3}
+  spellImage: {fileID: 21300000, guid: 282a78c988da2fc4bbc1f73c093f75a4, type: 3}
   heatCost: 0
   hasWindUp: 0
   windUpTime: 0
+  onCooldown: 0
+  cooldownTime: 1

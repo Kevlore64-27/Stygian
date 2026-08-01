@@ -45,7 +45,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spell_Cannibalize
   spellName: 4
-  spellImage: {fileID: 21300000, guid: 0c0756bc50332c0408541e1d3fd80151, type: 3}
+  spellImage: {fileID: 21300000, guid: bd6b499e08e3a684fa6d5ab552669794, type: 3}
   heatCost: 0
   hasWindUp: 0
   windUpTime: 0
+  onCooldown: 0
+  cooldownTime: 1

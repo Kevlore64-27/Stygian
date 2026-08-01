@@ -45,7 +45,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spell_Blink
   spellName: 8
-  spellImage: {fileID: 21300000, guid: def3f66043170324fb8eb99d18089582, type: 3}
+  spellImage: {fileID: 21300000, guid: 5b7bde41488d3524bbe5f59c7fae4543, type: 3}
   heatCost: 0
   hasWindUp: 0
   windUpTime: 0
+  onCooldown: 0
+  cooldownTime: 1
