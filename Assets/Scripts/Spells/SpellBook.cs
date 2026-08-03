@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,16 +10,27 @@ public class SpellBook : MonoBehaviour, ISaveable
     [SerializeField] public List<BaseSpell> knownSpells;
     [SerializeField] public List<BaseSpell> preparedSpells;
 
+    [Header("Casting Properties")]
+    [SerializeField] float maxHeat = 1000;
+    [SerializeField] float currentHeat = 0;
+    [SerializeField] float heatRegenDelay = 3;
+    [SerializeField] float heatRegenRate = 10;
+    [SerializeField] bool overHeat = false;
+    [SerializeField] public float maxTargetRange = 100;
 
+    [HideInInspector] float timeOfHeatGain;
 
     [Header("References")]
     [SerializeField] private Image currentSpellImage;
+    [SerializeField] private GameObject heatMeter;
     [SerializeField] public Transform spellOrigin;
     [SerializeField] public LayerMask spellCollisionLayers;
-    [SerializeField] public float maxTargetRange = 100;
+    [SerializeField] public AnimationCurve easeCurve;
 
     [HideInInspector] public int currentSpellIndex;
     [HideInInspector] public string casterTag;
+
+    Coroutine heatDecayCoroutine;
 
 
     private void Awake()
@@ -35,6 +47,9 @@ public class SpellBook : MonoBehaviour, ISaveable
             currentSpellImage.sprite = preparedSpells[currentSpellIndex].spellImage;
         }
         catch { }
+
+        foreach (BaseSpell spell in preparedSpells)
+            spell.onCooldown = false;
     }
 
     public bool CheckCooldown()
@@ -79,22 +94,92 @@ public class SpellBook : MonoBehaviour, ISaveable
             Debug.LogError("Selected spell is onCooldown");
             return;
         }
+        if (overHeat)
+        {
+            Debug.LogError("Attempting to cast while overheated!");
+            return;
+        }
 
-            //cast a ray from camera through center of screen and return the position in worldspace that it hits
-            RaycastHit hit;
-            Physics.Raycast(camTrans.position, camTrans.forward, out hit, maxTargetRange, spellCollisionLayers);
-        //preparedSpells[currentSpellIndex].CastSpell(hit.point, casterTag, spellOrigin);
+        //cast a ray from camera through center of screen and return the position in worldspace that it hits
+        RaycastHit hit;
+        Physics.Raycast(camTrans.position, camTrans.forward, out hit, maxTargetRange, spellCollisionLayers);
 
         //find the relevant spell prefab and create a copy of it
-        Instantiate(SpellManager.Instance.spellPrefabs[preparedSpells[currentSpellIndex]]).GetComponent<BaseSpell>().enabled = true;
+        GameObject spellOBJ = Instantiate(SpellManager.Instance.spellPrefabs[preparedSpells[currentSpellIndex]]);
+        spellOBJ.GetComponent<BaseSpell>().enabled = true;
+        spellOBJ.transform.SetParent(SpellManager.Instance.transform);
+
+        spellOBJ.GetComponent<BaseSpell>().CastSpell(hit.point, casterTag, spellOrigin);
+
+        //ensure that the spell gets destroyed at some point
+        Destroy(spellOBJ, spellOBJ.GetComponent<BaseSpell>().lifetime);
+
+        //start a cooldown on the spell that was cast
         preparedSpells[currentSpellIndex].cooldownCoroutine = StartCoroutine(preparedSpells[currentSpellIndex].SpellCooldown());
+
+        StartCoroutine(UpdateHeat(preparedSpells[currentSpellIndex].heatCost));
     }
+
+    IEnumerator UpdateHeat(float heatToAdd)
+    {
+        if(heatDecayCoroutine != null)
+            StopCoroutine(heatDecayCoroutine);
+        
+        currentHeat += heatToAdd;
+
+        heatMeter.transform.localScale = new Vector3(1, currentHeat / maxHeat, 1);
+
+        if (currentHeat > maxHeat)
+        {
+            Debug.LogWarning("Exceeding Maximumn Heat!");
+            overHeat = true;
+        }
+        else
+            overHeat = false;
+        heatDecayCoroutine = StartCoroutine(DecayHeat());
+
+        yield return null;
+    }
+
+    IEnumerator DecayHeat()
+    {
+        yield return new WaitForSeconds(heatRegenDelay);
+
+        Vector3 maxScale = heatMeter.transform.localScale;
+        Vector3 minScale = new Vector3(1f, 0f, 1f);
+
+        float elapsed = 0f;
+        float duration = currentHeat / heatRegenRate;
+
+        while (currentHeat > 0)
+        {
+            //alter the UI element according to a curve chosen in the editor
+            elapsed += Time.deltaTime;
+            float percent = elapsed / duration;
+            float curvePercent = easeCurve.Evaluate(percent);
+            heatMeter.transform.localScale = Vector3.Lerp(maxScale, minScale, curvePercent);
+
+            //change the caster's actual heat, minimum of 0
+            currentHeat -= heatRegenRate * Time.deltaTime;
+            currentHeat = Mathf.Max(0, currentHeat);
+
+            //dont allow player to cast any new spells while currentHeat is over maxHeat
+            if (currentHeat > maxHeat)
+                overHeat = true;
+            else
+                overHeat = false;
+            yield return null;
+        }
+    }
+
 
     #region Saving
     public object CaptureState()
     {
         return new SaveData
         {
+            currentHeat_Save = currentHeat,
+            currentSpellIndex_Save = currentSpellIndex,
             knownSpells_Save = knownSpells,
             preparedSpells_Save = preparedSpells
         };
@@ -104,6 +189,7 @@ public class SpellBook : MonoBehaviour, ISaveable
     {
         var saveData = (SaveData)state;
 
+        currentHeat = saveData.currentSpellIndex_Save;
         currentSpellIndex = saveData.currentSpellIndex_Save;
         knownSpells = saveData.knownSpells_Save;
         preparedSpells = saveData.preparedSpells_Save;
@@ -112,6 +198,8 @@ public class SpellBook : MonoBehaviour, ISaveable
     [Serializable]
     struct SaveData
     {
+        public float currentHeat_Save;
+
         public int currentSpellIndex_Save;
         public List<BaseSpell> knownSpells_Save;
         public List<BaseSpell> preparedSpells_Save;

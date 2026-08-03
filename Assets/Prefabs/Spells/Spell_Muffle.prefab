@@ -46,8 +46,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Spell_Muffle
   spellName: 7
   spellImage: {fileID: 21300000, guid: 14ed4db843f6b8541a90c8d0184f7939, type: 3}
-  heatCost: 0
+  heatCost: 500
   hasWindUp: 0
   windUpTime: 0
   onCooldown: 0
   cooldownTime: 1
+  lifetime: 10

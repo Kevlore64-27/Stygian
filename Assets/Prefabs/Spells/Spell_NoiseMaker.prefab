@@ -46,8 +46,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Spell_NoiseMaker
   spellName: 5
   spellImage: {fileID: 21300000, guid: 8e5fae94d110ef1439f45a431b9d5208, type: 3}
-  heatCost: 0
+  heatCost: 100
   hasWindUp: 0
   windUpTime: 0
   onCooldown: 0
   cooldownTime: 1
+  lifetime: 5

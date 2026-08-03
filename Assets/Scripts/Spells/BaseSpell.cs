@@ -23,6 +23,7 @@ public class BaseSpell : MonoBehaviour
     [SerializeField] public float windUpTime;
     [SerializeField] public bool onCooldown = false;
     [SerializeField] public float cooldownTime = 1f;
+    [SerializeField] public float lifetime;
 
     public Coroutine cooldownCoroutine;
 
