@@ -52,3 +52,5 @@ MonoBehaviour:
   onCooldown: 0
   cooldownTime: 1
   lifetime: 2
+  range: 30
+  damage: 1

@@ -52,3 +52,6 @@ MonoBehaviour:
   onCooldown: 0
   cooldownTime: 1
   lifetime: 5
+  range: 30
+  markPower: 2
+  markDuration: 10

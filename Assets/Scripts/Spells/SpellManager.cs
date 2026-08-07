@@ -12,7 +12,7 @@ public class SpellManager : MonoBehaviour
             return instance;
         }
     }
-
+    public Dictionary<string, BaseSpell> spellLookup = new Dictionary<string, BaseSpell>();
     public Dictionary<BaseSpell, GameObject> spellPrefabs = new Dictionary<BaseSpell, GameObject>();
     [SerializeField] private List<GameObject> spellPrefabObjects;
 
@@ -21,6 +21,7 @@ public class SpellManager : MonoBehaviour
         foreach (GameObject obj in spellPrefabObjects)
         {
             spellPrefabs.Add(obj.GetComponent<BaseSpell>(), obj);
+            spellLookup.Add(obj.GetComponent<BaseSpell>().spellName.ToString(), obj.GetComponent<BaseSpell>());
         }
     }
 

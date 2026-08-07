@@ -325,14 +325,14 @@ public class PlayerController : MonoBehaviour, ISaveable
     {
         return new SaveData
         {
-            posX = gameObject.transform.position.x,
-            posY = gameObject.transform.position.y,
-            posZ = gameObject.transform.position.z,
+            posX_Save = gameObject.transform.position.x,
+            posY_Save = gameObject.transform.position.y,
+            posZ_Save = gameObject.transform.position.z,
 
-            rotX = gameObject.transform.rotation.x,
-            rotY = gameObject.transform.rotation.y,
-            rotZ = gameObject.transform.rotation.z,
-            rotW = gameObject.transform.rotation.w
+            rotX_Save = gameObject.transform.rotation.x,
+            rotY_Save = gameObject.transform.rotation.y,
+            rotZ_Save = gameObject.transform.rotation.z,
+            rotW_Save = gameObject.transform.rotation.w
 
         };
     }
@@ -342,16 +342,16 @@ public class PlayerController : MonoBehaviour, ISaveable
         var saveData = (SaveData)state;
 
         characterController.enabled = false;
-        gameObject.transform.position = new Vector3(saveData.posX, saveData.posY, saveData.posZ);
-        gameObject.transform.rotation = new Quaternion(saveData.rotX, saveData.rotY, saveData.rotZ, saveData.rotW);
+        gameObject.transform.position = new Vector3(saveData.posX_Save, saveData.posY_Save, saveData.posZ_Save);
+        gameObject.transform.rotation = new Quaternion(saveData.rotX_Save, saveData.rotY_Save, saveData.rotZ_Save, saveData.rotW_Save);
         characterController.enabled = true;
     }
 
     [Serializable]
     struct SaveData
     {
-        public float posX, posY, posZ;
-        public float rotX, rotY, rotZ, rotW;
+        public float posX_Save, posY_Save, posZ_Save;
+        public float rotX_Save, rotY_Save, rotZ_Save, rotW_Save;
     }
 
 #endregion

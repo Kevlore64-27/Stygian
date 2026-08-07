@@ -4,6 +4,7 @@ using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.UI;
 using UnityEngine.UIElements;
 
 [RequireComponent(typeof(AwarenessSystem))]
@@ -26,6 +27,9 @@ public class Enemy : AdvancedFSM, ISaveable
         Warden = 3,
     }
 
+    // action event for nearby members of the same faction to subscribe to. triggers when this enemy takes damage
+    protected event Action OnWitnessTakeDamage;
+
     [Header("Fear")]
     [SerializeField][Range(0, 100)] public float fear;
     [SerializeField][Range(0, 100)] public int fearThreshholdLow;
@@ -46,6 +50,7 @@ public class Enemy : AdvancedFSM, ISaveable
 
     [SerializeField] public float onSeePlayerFearChange;
     [SerializeField] public float onSuperiorFleeFearChange;
+    [SerializeField] public float onSuperiorDamagedFearChange;
 
     //prefered minimum distance for this enemy to run before finding a hiding spot
 
@@ -73,7 +78,11 @@ public class Enemy : AdvancedFSM, ISaveable
     
     [SerializeField][Range(0, 360)] public float visionAngle;
 
-
+    [Header("Resistances")]
+    [SerializeField] public float health;
+    [SerializeField] private float maxHealth;
+    [SerializeField] public int markResist;
+    public bool isMarked;
 
     [Header("References")]
     [SerializeField] public GameObject S_N_Indicator;
@@ -82,8 +91,10 @@ public class Enemy : AdvancedFSM, ISaveable
     [SerializeField] private bool debugDraw;
     [SerializeField] private TMP_Text stateText;
     [SerializeField] private TMP_Text feedbackDisplay;
+    [SerializeField] public GameObject spellConditionMarker;
     [SerializeField] public GameObject viewCone;
     [SerializeField] public Enemy superiorScript = null;
+
 
     [Header("Slot Managers")]
     [SerializeField] public SlotManager patrolSlotManager;
@@ -161,6 +172,7 @@ public class Enemy : AdvancedFSM, ISaveable
         else
             rank = -1;
 
+        health = maxHealth;
     }
     
     public bool ChangeFear(float fearChangeValue)
@@ -264,10 +276,15 @@ public class Enemy : AdvancedFSM, ISaveable
                         {
                             superiorScript = c.GetComponent<CultistAI>();
                             superiorInRange = true;
+
+                            //subscribe to the superiors recieved damage event so we can react when 
+                            superiorScript.OnWitnessTakeDamage += WitnessDamageToFriendly;
                             break;
                         }
                         else
                         {
+                            if (superiorScript != null)
+                                superiorScript.OnWitnessTakeDamage -= WitnessDamageToFriendly;
                             superiorScript = null;
                             superiorInRange = false;
                         }
@@ -295,6 +312,60 @@ public class Enemy : AdvancedFSM, ISaveable
         }
 
     }
+    
+    public void WitnessDamageToFriendly()
+    {
+        Debug.Log(gameObject.name + " Has witnessed their friend take damage! " +
+            "\nfear has gone from " + fear + " to " + (fear + onSuperiorDamagedFearChange));
+        fear += onSuperiorDamagedFearChange;
+    }
+
+    #region Spell Interaction
+    
+    public virtual IEnumerator BecomeMarked(int markPower, float markDur)
+    {
+        if (markPower >= markResist)
+        {
+            //apply the marked condition for x duration
+            isMarked = true;
+
+            //display a hud element to show this enemy is marked
+            UnityEngine.UI.Image spellConditionImage = spellConditionMarker.GetComponent<UnityEngine.UI.Image>();
+
+            spellConditionImage.enabled = true;
+            spellConditionImage.sprite = SpellManager.Instance.spellLookup[BaseSpell.eSpellType.Mark.ToString()].spellImage;
+
+            yield return new WaitForSeconds(markDur);
+
+            //disable the hud element
+            spellConditionImage.enabled = false;
+            spellConditionImage.sprite = null;
+
+        }
+        else
+        {
+            //communicate to the player that the spell wont work on this enemy
+            yield return null;
+        }
+        isMarked = false;
+    }
+
+    public virtual void TakeDamage(float damage)
+    {
+        health -= damage;
+        isMarked = false;
+
+        UnityEngine.UI.Image spellConditionImage = spellConditionMarker.GetComponent<UnityEngine.UI.Image>();
+        spellConditionImage.enabled = false;
+        spellConditionImage.sprite = null;
+
+        if (health <= 0)
+            PerformTransition(Transition.Killed);
+
+        OnWitnessTakeDamage?.Invoke();
+    }
+
+    #endregion
 
     #region HeadRotation
     public IEnumerator rotateHeadToCenter()
@@ -402,22 +473,6 @@ public class Enemy : AdvancedFSM, ISaveable
     }
     #endregion
 
-    public IEnumerator DelayTransition(float delayLength, Transition targetTransition)
-    {
-        if (CurrentState.GetOutputState(targetTransition) == FSMStateID.None)
-            Debug.LogWarning("Attempted delayed transition from " + CurrentState + " via " + targetTransition + " transition, But something went wrong");
-        else
-        {
-            Debug.Log("Waiting " + delayLength + " seconds to perform transition");
-            agent.isStopped = true;
-            yield return new WaitForSeconds(delayLength);
-
-            Debug.Log("performing transition" + targetTransition);
-            PerformTransition(targetTransition);
-            agent.isStopped = false;
-        }
-    }
-
     #region StateMachine
 
     protected override void FSMUpdate()
@@ -508,6 +563,22 @@ public class Enemy : AdvancedFSM, ISaveable
         AddFSMState(fleeState);
         AddFSMState(deadState);
     }
+    public IEnumerator DelayTransition(float delayLength, Transition targetTransition)
+    {
+        if (CurrentState.GetOutputState(targetTransition) == FSMStateID.None)
+            Debug.LogWarning("Attempted delayed transition from " + CurrentState + " via " + targetTransition + " transition, But something went wrong");
+        else
+        {
+            Debug.Log("Waiting " + delayLength + " seconds to perform transition");
+            agent.isStopped = true;
+            yield return new WaitForSeconds(delayLength);
+
+            Debug.Log("performing transition" + targetTransition);
+            PerformTransition(targetTransition);
+            agent.isStopped = false;
+        }
+    }
+
     #endregion
 
     #region Saving
@@ -516,28 +587,29 @@ public class Enemy : AdvancedFSM, ISaveable
         return new SaveData
         {
 
-            fear = fear,
+            fear_Save = fear,
+            health_Save = health,
 
-            currentPathSlot = currentPathSlot,
-            currentHuntSlot = currentHuntSlot,
-            currentPathIndex = currentPathIndex,
-            reversePath = reversePath,
+            currentPathSlot_Save = currentPathSlot,
+            currentHuntSlot_Save = currentHuntSlot,
+            currentPathIndex_Save = currentPathIndex,
+            reversePath_Save = reversePath,
 
-            seenPlayer = seenPlayer,
-            seenEnemy = seenEnemy,
-            heardPlayer = heardPlayer,
-            heardMonster = heardMonster,
-            playerIdentityKnown = playerIdentityKnown,
+            seenPlayer_Save = seenPlayer,
+            seenEnemy_Save = seenEnemy,
+            heardPlayer_Save = heardPlayer,
+            heardMonster_Save = heardMonster,
+            playerIdentityKnown_Save = playerIdentityKnown,
 
 
-            posX = gameObject.transform.position.x,
-            posY = gameObject.transform.position.y,
-            posZ = gameObject.transform.position.z,
+            posX_Save = gameObject.transform.position.x,
+            posY_Save = gameObject.transform.position.y,
+            posZ_Save = gameObject.transform.position.z,
 
-            rotX = gameObject.transform.rotation.x,
-            rotY = gameObject.transform.rotation.y,
-            rotZ = gameObject.transform.rotation.z,
-            rotW = gameObject.transform.rotation.w
+            rotX_Save = gameObject.transform.rotation.x,
+            rotY_Save = gameObject.transform.rotation.y,
+            rotZ_Save = gameObject.transform.rotation.z,
+            rotW_Save = gameObject.transform.rotation.w
 
         };
     }
@@ -548,22 +620,22 @@ public class Enemy : AdvancedFSM, ISaveable
 
         GetComponent<Collider>().enabled = false;
 
-        fear = saveData.fear;
+        fear = saveData.fear_Save;
+        health = saveData.health_Save;
 
-        currentPathSlot = saveData.currentPathSlot;
-        currentHuntSlot = saveData.currentHuntSlot;
-        currentPathIndex = saveData.currentPathIndex;
-        reversePath = saveData.reversePath;
+        currentPathSlot = saveData.currentPathSlot_Save;
+        currentHuntSlot = saveData.currentHuntSlot_Save;
+        currentPathIndex = saveData.currentPathIndex_Save;
+        reversePath = saveData.reversePath_Save;
 
-        seenPlayer = saveData.seenPlayer;
-        seenEnemy = saveData.seenEnemy;
-        heardPlayer = saveData.heardPlayer;
-        heardMonster = saveData.heardMonster;
-        playerIdentityKnown = saveData.playerIdentityKnown;
+        seenPlayer = saveData.seenPlayer_Save;
+        seenEnemy = saveData.seenEnemy_Save;
+        heardPlayer = saveData.heardPlayer_Save;
+        heardMonster = saveData.heardMonster_Save;
+        playerIdentityKnown = saveData.playerIdentityKnown_Save;
 
-
-        gameObject.transform.position = new Vector3(saveData.posX, saveData.posY, saveData.posZ);
-        gameObject.transform.rotation = new Quaternion(saveData.rotX, saveData.rotY, saveData.rotZ, saveData.rotW);
+        gameObject.transform.position = new Vector3(saveData.posX_Save, saveData.posY_Save, saveData.posZ_Save);
+        gameObject.transform.rotation = new Quaternion(saveData.rotX_Save, saveData.rotY_Save, saveData.rotZ_Save, saveData.rotW_Save);
 
         GetComponent<Collider>().enabled = true;
     }
@@ -572,21 +644,22 @@ public class Enemy : AdvancedFSM, ISaveable
     struct SaveData
     {
 
-        public float posX, posY, posZ;
-        public float rotX, rotY, rotZ, rotW;
+        public float posX_Save, posY_Save, posZ_Save;
+        public float rotX_Save, rotY_Save, rotZ_Save, rotW_Save;
 
-        public float fear;
+        public float fear_Save;
+        public float health_Save;
 
-        public int currentPathSlot;
-        public int currentHuntSlot;
-        public int currentPathIndex;
-        public bool reversePath;
+        public int currentPathSlot_Save;
+        public int currentHuntSlot_Save;
+        public int currentPathIndex_Save;
+        public bool reversePath_Save;
 
-        public bool seenPlayer;
-        public bool seenEnemy;
-        public bool heardPlayer;
-        public bool heardMonster;
-        public bool playerIdentityKnown;
+        public bool seenPlayer_Save;
+        public bool seenEnemy_Save;
+        public bool heardPlayer_Save;
+        public bool heardMonster_Save;
+        public bool playerIdentityKnown_Save;
     }
     #endregion
 }

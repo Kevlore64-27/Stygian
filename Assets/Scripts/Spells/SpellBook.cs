@@ -109,7 +109,7 @@ public class SpellBook : MonoBehaviour, ISaveable
         spellOBJ.GetComponent<BaseSpell>().enabled = true;
         spellOBJ.transform.SetParent(SpellManager.Instance.transform);
 
-        spellOBJ.GetComponent<BaseSpell>().CastSpell(hit.point, casterTag, spellOrigin);
+        spellOBJ.GetComponent<BaseSpell>().CastSpell(hit.point, spellCollisionLayers, casterTag, spellOrigin);
 
         //ensure that the spell gets destroyed at some point
         Destroy(spellOBJ, spellOBJ.GetComponent<BaseSpell>().lifetime);
@@ -134,8 +134,7 @@ public class SpellBook : MonoBehaviour, ISaveable
             Debug.LogWarning("Exceeding Maximumn Heat!");
             overHeat = true;
         }
-        else
-            overHeat = false;
+
         heatDecayCoroutine = StartCoroutine(DecayHeat());
 
         yield return null;
@@ -163,11 +162,15 @@ public class SpellBook : MonoBehaviour, ISaveable
             currentHeat -= heatRegenRate * Time.deltaTime;
             currentHeat = Mathf.Max(0, currentHeat);
 
-            //dont allow player to cast any new spells while currentHeat is over maxHeat
-            if (currentHeat > maxHeat)
-                overHeat = true;
-            else
-                overHeat = false;
+            //dont allow player to cast any new spells while currentHeat remains above 0 following overheat
+            if (overHeat)
+            {
+                if (currentHeat <= 0)
+                    overHeat = false;
+                else
+                    overHeat = true;
+            }
+
             yield return null;
         }
     }

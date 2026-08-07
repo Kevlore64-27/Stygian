@@ -24,6 +24,7 @@ public class BaseSpell : MonoBehaviour
     [SerializeField] public bool onCooldown = false;
     [SerializeField] public float cooldownTime = 1f;
     [SerializeField] public float lifetime;
+    [SerializeField] public float range;
 
     public Coroutine cooldownCoroutine;
 
@@ -34,10 +35,11 @@ public class BaseSpell : MonoBehaviour
 
     protected virtual void Initialize(){}
 
-    public virtual void CastSpell(Vector3 cursorTarget, string casterTag = null, Transform spellOrigin = null) { }
+    public virtual void CastSpell(Vector3 cursorTarget,LayerMask collisionLayers, string casterTag = null, Transform spellOrigin = null) { }
 
     public IEnumerator SpellCooldown()
     {
+        Debug.Log("Cooldown period for " + spellName.ToString() + " has begun");
         onCooldown = true;
         yield return new WaitForSeconds(cooldownTime);
         onCooldown = false;
