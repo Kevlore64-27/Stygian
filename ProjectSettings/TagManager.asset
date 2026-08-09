@@ -8,6 +8,7 @@ TagManager:
   - Patrol Slot Manager
   - Hunt Slot Manager
   - Investigate Slot Manager
+  - Magic
   layers:
   - Default
   - TransparentFX

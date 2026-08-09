@@ -133,6 +133,7 @@ public class Enemy : AdvancedFSM, ISaveable
     [HideInInspector] public Coroutine rotateCoroutine = null;
     [HideInInspector] public Coroutine rankCheckCoroutine = null;
     [HideInInspector] public Coroutine fearDecayCoroutine = null;
+    [HideInInspector] public Coroutine delayTransitionCoroutine = null;
 
 
     [HideInInspector] public AwarenessSystem awareness;
@@ -158,6 +159,12 @@ public class Enemy : AdvancedFSM, ISaveable
             fearDecayCoroutine = null;
         }
         fearDecayCoroutine = StartCoroutine(DecayFear());
+
+        if (delayTransitionCoroutine != null)
+        {
+            StopCoroutine(delayTransitionCoroutine);
+            delayTransitionCoroutine = null;
+        }
 
         initialRotation = viewCone.transform.localRotation;
         agent = GetComponent<NavMeshAgent>();
@@ -317,7 +324,7 @@ public class Enemy : AdvancedFSM, ISaveable
     {
         Debug.Log(gameObject.name + " Has witnessed their friend take damage! " +
             "\nfear has gone from " + fear + " to " + (fear + onSuperiorDamagedFearChange));
-        fear += onSuperiorDamagedFearChange;
+        ChangeFear(onSuperiorDamagedFearChange);
     }
 
     #region Spell Interaction
@@ -428,7 +435,9 @@ public class Enemy : AdvancedFSM, ISaveable
 
         investPos = soundLocation;
         //ChangeFear(onSusFearChange);
-        if ( ChangeFear(onSusFearChange) && CurrentStateID != FSMStateID.Fleeing && CurrentStateID != FSMStateID.Suspicious && CurrentStateID != FSMStateID.Investigating)
+        //if ( ChangeFear(onSusFearChange) && CurrentStateID != FSMStateID.Fleeing && CurrentStateID != FSMStateID.Suspicious && CurrentStateID != FSMStateID.Investigating)
+        
+        if (CurrentState.map.ContainsKey(Transition.HearsNoise))
             PerformTransition(Transition.HearsNoise);
     }
 
@@ -565,18 +574,27 @@ public class Enemy : AdvancedFSM, ISaveable
     }
     public IEnumerator DelayTransition(float delayLength, Transition targetTransition)
     {
-        if (CurrentState.GetOutputState(targetTransition) == FSMStateID.None)
-            Debug.LogWarning("Attempted delayed transition from " + CurrentState + " via " + targetTransition + " transition, But something went wrong");
-        else
+        if (CurrentState.map.ContainsKey(targetTransition))
         {
             Debug.Log("Waiting " + delayLength + " seconds to perform transition");
             agent.isStopped = true;
             yield return new WaitForSeconds(delayLength);
 
-            Debug.Log("performing transition" + targetTransition);
-            PerformTransition(targetTransition);
-            agent.isStopped = false;
+            if (CurrentState.map.ContainsKey(targetTransition))
+            {
+                Debug.Log("Performing transition" + targetTransition);
+                PerformTransition(targetTransition);
+                agent.isStopped = false;
+            }
+            else
+                Debug.Log("Cannot continue delayed transition. Transition null in current state");
         }
+        else
+            Debug.Log("Cannot start delayed transition. Transition null in current state");
+
+
+        StopCoroutine(delayTransitionCoroutine);
+        delayTransitionCoroutine = null;
     }
 
     #endregion

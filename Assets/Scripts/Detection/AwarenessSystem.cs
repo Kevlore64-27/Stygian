@@ -70,6 +70,8 @@ public class AwarenessSystem : MonoBehaviour
     [SerializeField] public float awarenessDecayRate = 0.1f;
 
     [SerializeField] Dictionary<GameObject, TrackedTarget> targetDic = new Dictionary<GameObject, TrackedTarget>();
+    Dictionary<GameObject, TrackedTarget> dirtyTargetDic = new Dictionary<GameObject, TrackedTarget>();
+
     List<GameObject> toCleanup;
     Coroutine cleanupCoroutine;
     Enemy enemyScript;
@@ -83,7 +85,7 @@ public class AwarenessSystem : MonoBehaviour
         toCleanup = new List<GameObject>();
         enemyScript = GetComponent<Enemy>();
 
-        if (cleanupCoroutine != null ) StopCoroutine(cleanupCoroutine);
+        if (cleanupCoroutine != null) StopCoroutine(cleanupCoroutine);
         cleanupCoroutine = StartCoroutine(DoCleanup());
     }
 
@@ -91,7 +93,15 @@ public class AwarenessSystem : MonoBehaviour
     {
         while (true)
         {
-            yield return new WaitUntil(()=> targetDic.Count > 0);
+            //only change the values of targetDic when we arent using it
+            foreach (KeyValuePair<GameObject, TrackedTarget> dirtyEntry in dirtyTargetDic)
+            {
+                targetDic[dirtyEntry.Key] = dirtyEntry.Value;
+            }
+            dirtyTargetDic.Clear();
+
+            yield return new WaitUntil(() => targetDic.Count > 0);
+
 
             foreach (var targetGO in targetDic.Keys)
             {
@@ -120,7 +130,7 @@ public class AwarenessSystem : MonoBehaviour
                 yield return null;
             }
 
-            
+
             foreach (GameObject targetGO in toCleanup)
             {
                 targetDic.Remove(targetGO);
@@ -136,7 +146,7 @@ public class AwarenessSystem : MonoBehaviour
 
     public virtual void ReportCanHear(GameObject source, Vector3 location, EHeardSoundCategory category, float intensity)
     {
-        float awareness = intensity * hearAwareBuildRate *Time.deltaTime;
+        float awareness = intensity * hearAwareBuildRate * Time.deltaTime;
 
         if (category == EHeardSoundCategory.Roar)
             UpdateAIAwareness(source, null, location, awareness, 2);
@@ -162,31 +172,55 @@ public class AwarenessSystem : MonoBehaviour
     {
         //not in target list
         if (!targetDic.ContainsKey(targetGO))
-            targetDic[targetGO] = new TrackedTarget();
+            dirtyTargetDic[targetGO] = new TrackedTarget();
+        //targetDic[targetGO] = new TrackedTarget();
 
-
-        //update awareness and check for threshhold changes
-        if(targetDic[targetGO].UpdateTargetAwareness(target, position, awareness, minAwareness))
+        if (targetDic.ContainsKey(targetGO))    //in the event that the target already exists:
         {
-            if (targetDic[targetGO].awareness >= 2f)
-                enemyScript.OnFullDetect(targetGO);
-            else if (targetDic[targetGO].awareness >= 1f)
-                enemyScript.OnDetected(targetGO);
-            else
-                enemyScript.OnSuspicious(position);
 
-            Debug.LogWarning("Threshold change for " + gameObject.name);
+            //update awareness and check for threshhold changes
+            if (targetDic[targetGO].UpdateTargetAwareness(target, position, awareness, minAwareness))
+            {
+                if (targetDic[targetGO].awareness >= 2f)
+                    enemyScript.OnFullDetect(targetGO);
+                else if (targetDic[targetGO].awareness >= 1f)
+                    enemyScript.OnDetected(targetGO);
+                else
+                    enemyScript.OnSuspicious(position);
+
+                //Debug.LogWarning("Threshold change for " + gameObject.name);
+            }
+
+            //check if the player is the current target, and if they are, update the indicator
+            if (targetGO.CompareTag("Player"))
+            {
+                UpdateIndicator(targetGO);
+            }
         }
-
-        //check if the player is the current target, and if they are, update the indicator
-        if (targetGO.CompareTag("Player"))
+        else                                    //in the event that the target doesnt already exist:
         {
-            UpdateIndicator(targetGO);
+            //update awareness and check for threshhold changes
+            if (dirtyTargetDic[targetGO].UpdateTargetAwareness(target, position, awareness, minAwareness))
+            {
+                if (dirtyTargetDic[targetGO].awareness >= 2f)
+                    enemyScript.OnFullDetect(targetGO);
+                else if (dirtyTargetDic[targetGO].awareness >= 1f)
+                    enemyScript.OnDetected(targetGO);
+                else
+                    enemyScript.OnSuspicious(position);
+
+                //Debug.LogWarning("Threshold change for " + gameObject.name);
+            }
+
+            //check if the player is the current target, and if they are, update the indicator
+            if (targetGO.CompareTag("Player"))
+            {
+               UpdateIndicator(targetGO);
+            }
         }
-
-
-        
     }
+
+
 
     private void LateUpdate()
     {
@@ -205,6 +239,11 @@ public class AwarenessSystem : MonoBehaviour
         if (!targetGO.CompareTag("Player"))
             return;
 
+        foreach (KeyValuePair<GameObject, TrackedTarget> dirtyEntry in dirtyTargetDic)
+        {
+            targetDic[dirtyEntry.Key] = dirtyEntry.Value;
+        }
+            dirtyTargetDic.Clear();
 
         if (targetDic[targetGO].awareness < 0.05)
         {
@@ -224,7 +263,10 @@ public class AwarenessSystem : MonoBehaviour
         {
             enemyScript.IndicatorParent.SetActive(true);
             enemyScript.S_N_Indicator.transform.localScale = Vector3.one;
-            enemyScript.N_D_Indicator.transform.localScale = new Vector3(targetDic[targetGO].awareness -1, 1, 1);
+            enemyScript.N_D_Indicator.transform.localScale = new Vector3(targetDic[targetGO].awareness - 1, 1, 1);
         }
+
+
+
     }
 }

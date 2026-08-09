@@ -19,6 +19,7 @@ public class PatrolState : FSMState
         enemyAI.currentHideSlot = 0;
 
         enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathSlot, enemyAI.gameObject);
+        enemyAI.currentPathIndex = 0;
 
         enemyAI.currentPathSlot = enemyAI.patrolSlotManager.ReserveClosestSlot(enemyAI.gameObject);
 

@@ -19,27 +19,19 @@ public class InvestigateState : FSMState
         catch { }
 
         enemyAI.rotateCoroutine = null;
-        enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathIndex, enemyAI.gameObject);
-        //enemyAI.investigateSlotManager.ReleaseSlot(enemyAI.currentPathIndex, enemyAI.gameObject);
-        //enemyAI.huntSlotManager.ReleaseSlot(enemyAI.currentHuntSlot, enemyAI.gameObject);
+        enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathSlot, enemyAI.gameObject);
         enemyAI.currentPathIndex = 0;
+        enemyAI.currentPathSlot = -1;
 
-        //enemyAI.currentInvestSlot = -1;
+        //enemyAI.huntSlotManager.ReleaseSlot(enemyAI.currentHuntSlot, enemyAI.gameObject);
 
-        //if (enemyAI.currentInvestSlot == -1)
-            //enemyAI.currentInvestSlot = enemyAI.investigateSlotManager.ReserveSpecificSlot(enemyAI.gameObject, enemyAI.investigateTarget);
-
-        //destPos = enemyAI.investigateSlotManager.destinationPositions[enemyAI.currentInvestSlot].transform.position;
         enemyAI.StartCoroutine(enemyAI.rotateHeadToCenter());
     }
 
         
     public override void Reason(Transform player, Transform npc)
     {
-        //if (enemyAI.currentInvestSlot == -1)
-            //enemyAI.currentInvestSlot = enemyAI.investigateSlotManager.ReserveSpecificSlot(enemyAI.gameObject, enemyAI.investigateTarget);
-
-        //destPos = enemyAI.investigateSlotManager.GetSlotPosition(enemyAI.currentInvestSlot);
+        
         if (IsInCurrentRange(npc, destPos, (int)enemyAI.agent.stoppingDistance))
             enemyAI.PerformTransition(Transition.FoundNothing);
     }

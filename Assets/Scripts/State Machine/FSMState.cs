@@ -1,10 +1,11 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.AI;
 
 public abstract class FSMState 
 {
-    protected Dictionary<Transition, FSMStateID> map = new Dictionary<Transition, FSMStateID>();
+    public Dictionary<Transition, FSMStateID> map = new Dictionary<Transition, FSMStateID>();
     protected FSMStateID stateID;
     public FSMStateID ID {  get { return stateID; } }
     protected Vector3 destPos;
@@ -89,6 +90,13 @@ public abstract class FSMState
     protected virtual bool IsInCurrentRange(Transform transform, Vector3 pos, int range)
     {
         bool inRange = false;
+        float difInY = Mathf.Abs(pos.y - transform.position.y);
+        NavMeshAgent agentRef = transform.GetComponent<NavMeshAgent>();
+
+        //as long as a target destination is generally on the same Y as the agent, we can consider as having the same Y
+        if (difInY > agentRef.stoppingDistance && difInY < agentRef.height)
+            pos.y = transform.position.y;
+
         float dist = Vector3.Distance(transform.position, pos);
         if (dist <= range)
         {

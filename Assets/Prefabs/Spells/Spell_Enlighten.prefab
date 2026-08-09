@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: -4786229017978320866}
   m_Layer: 10
   m_Name: Spell_Enlighten
-  m_TagString: Untagged
+  m_TagString: Magic
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -52,3 +52,4 @@ MonoBehaviour:
   onCooldown: 0
   cooldownTime: 1
   lifetime: 20
+  range: 0

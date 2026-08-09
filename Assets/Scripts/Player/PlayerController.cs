@@ -294,12 +294,6 @@ public class PlayerController : MonoBehaviour, ISaveable
         {
             if (playerInputHandler.MovementInput.magnitude > 0.1f)
             {
-                //AudioManager.Instance.PlaySfx(footStepSfx);
-                /*
-                AudioDetectionSource footstepAudio = Instantiate(footstepAudioPrefab, gameObject.transform.position, Quaternion.identity).GetComponent<AudioDetectionSource>();
-                footstepAudio.parentCreatureTag = gameObject.tag;
-                footstepAudio.EmitAudio(currentDetectionVolume);
-                */
 
                 AISensorManager.Instance.OnSoundEmitted(gameObject, transform.position, EHeardSoundCategory.FootStep, currentDetectionVolume);
             }

@@ -10,9 +10,10 @@ GameObject:
   m_Component:
   - component: {fileID: 6445930244129839861}
   - component: {fileID: -8413814420148698356}
+  - component: {fileID: 5342587340238192720}
   m_Layer: 10
   m_Name: Spell_NoiseMaker
-  m_TagString: Untagged
+  m_TagString: Magic
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -51,4 +52,18 @@ MonoBehaviour:
   windUpTime: 0
   onCooldown: 0
   cooldownTime: 1
-  lifetime: 5
+  lifetime: 30
+  range: 30
+  distractionVolume: 10
+--- !u!114 &5342587340238192720
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 956548937600111811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdfd3428ed135f644b7baa54c6b2e77c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DetectableTarget

@@ -29,8 +29,8 @@ public class FleeState : FSMState
         enemyAI.rotateCoroutine = null;
         enemyAI.StartCoroutine(enemyAI.rotateHeadToCenter());
 
-        enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathIndex, enemyAI.gameObject);
-        enemyAI.currentPathSlot = 0;
+        enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathSlot, enemyAI.gameObject);
+        enemyAI.currentPathSlot = -1;
         enemyAI.currentPathIndex = 0;
 
         //currentHideSlot = enemyAI.hideSlotManager.ReserveSlotAtRange(enemyAI.gameObject, enemyAI.fleeDistance);

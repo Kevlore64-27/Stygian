@@ -18,8 +18,6 @@ public class SpellBook : MonoBehaviour, ISaveable
     [SerializeField] bool overHeat = false;
     [SerializeField] public float maxTargetRange = 100;
 
-    [HideInInspector] float timeOfHeatGain;
-
     [Header("References")]
     [SerializeField] private Image currentSpellImage;
     [SerializeField] private GameObject heatMeter;

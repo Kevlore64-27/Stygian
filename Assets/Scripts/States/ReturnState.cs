@@ -14,7 +14,7 @@ public class ReturnState : FSMState
 
     public override void EnterStateInit()
     {
-        enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathIndex, enemyAI.gameObject);
+        enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathSlot, enemyAI.gameObject);
         enemyAI.currentPathIndex = 0;
 
         enemyAI.currentPathSlot = enemyAI.patrolSlotManager.ReserveClosestSlot(enemyAI.gameObject);

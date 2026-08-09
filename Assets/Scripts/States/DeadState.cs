@@ -18,8 +18,10 @@ public class DeadState : FSMState
     public override void EnterStateInit()
     {
         enemyAI.agent.isStopped = true;
-        enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathIndex, enemyAI.gameObject);
-
+        enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathSlot, enemyAI.gameObject);
+        enemyAI.currentPathIndex = 0;
+        enemyAI.currentPathSlot = -1;
+        
         //do death animations here
         enemyAI.StopAllCoroutines();
         

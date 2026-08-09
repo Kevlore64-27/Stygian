@@ -12,7 +12,6 @@ public class SlotManager : MonoBehaviour
     public Dictionary<GameObject, GameObject> destinationOccupants;    //key: destinationPositions | value: slotsAroundObject
                                                                         
 
-    public float distance = 4.0f;
   //public bool removeAfterRelease = false;
 
     private void Awake()
@@ -132,6 +131,7 @@ public class SlotManager : MonoBehaviour
 
         return slotIndex;
     }
+
     public int ReserveClosestSlot(GameObject qAgent)
     {
         if (qAgent == null) { return -1; }

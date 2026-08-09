@@ -5,6 +5,8 @@ public class SuspiciousState : FSMState
     Enemy enemyAI;
     float initialAwarenessDecayRate;
 
+    Vector3 susPos;
+
     public SuspiciousState(Enemy enemyScript)
     {
         stateID = FSMStateID.Suspicious;
@@ -21,12 +23,17 @@ public class SuspiciousState : FSMState
         catch { }
         enemyAI.rotateCoroutine = null;
 
-        enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathIndex, enemyAI.gameObject);
-        //enemyAI.huntSlotManager.ReleaseSlot(enemyAI.currentHuntSlot, enemyAI.gameObject);
+        enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathSlot, enemyAI.gameObject);
         enemyAI.currentPathIndex = 0;
+        enemyAI.currentPathSlot = -1;
 
         initialAwarenessDecayRate = enemyAI.awareness.awarenessDecayRate;
         enemyAI.awareness.awarenessDecayRate = 0;
+
+        susPos = enemyAI.investPos;
+        enemyAI.investPos = Vector3.negativeInfinity;
+
+        //enemyAI.huntSlotManager.ReleaseSlot(enemyAI.currentHuntSlot, enemyAI.gameObject);
 
         enemyAI.StartCoroutine(enemyAI.rotateHeadToCenter());
     }
@@ -34,19 +41,23 @@ public class SuspiciousState : FSMState
 
     public override void Reason(Transform player, Transform npc)
     {
-        if (enemyAI.investPos == Vector3.negativeInfinity)
+        if (susPos == Vector3.negativeInfinity)
         {
-            enemyAI.awareness.awarenessDecayRate = initialAwarenessDecayRate; 
-            enemyAI.PerformTransition(Transition.FoundNothing);
+            enemyAI.awareness.awarenessDecayRate = initialAwarenessDecayRate;
+            Debug.LogWarning("Exiting from suspicious state because of null susPos");
+            if (enemyAI.delayTransitionCoroutine == null)
+                enemyAI.delayTransitionCoroutine = enemyAI.StartCoroutine(enemyAI.DelayTransition(enemyAI.secUntilGiveUp, Transition.FoundNothing));
             return;
         }
 
-        destPos = enemyAI.investPos;
+        destPos = susPos;
 
         if (IsInCurrentRange(npc, destPos, Mathf.RoundToInt(enemyAI.agent.stoppingDistance)))
         {
+            //Debug.LogWarning(enemyAI.name + " has reached the suspicious location");
             enemyAI.awareness.awarenessDecayRate = initialAwarenessDecayRate;
-            enemyAI.DelayTransition(enemyAI.secUntilGiveUp, Transition.FoundNothing);
+            if (enemyAI.delayTransitionCoroutine == null)
+                enemyAI.delayTransitionCoroutine = enemyAI.StartCoroutine(enemyAI.DelayTransition(enemyAI.secUntilGiveUp, Transition.FoundNothing));
         }
     }
 
