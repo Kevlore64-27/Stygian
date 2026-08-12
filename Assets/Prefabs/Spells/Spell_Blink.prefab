@@ -46,10 +46,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Spell_Blink
   spellName: 8
   spellImage: {fileID: 21300000, guid: 5b7bde41488d3524bbe5f59c7fae4543, type: 3}
-  heatCost: 350
+  heatCost: 50
   hasWindUp: 0
   windUpTime: 0
   onCooldown: 0
   cooldownTime: 1
   lifetime: 10
-  range: 0
+  range: 15
+  playerHeightOffset: 1
+  searchDist: 3

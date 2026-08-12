@@ -4,7 +4,7 @@ using UnityEngine;
 public class Spell_Damage : BaseSpell
 {
     [Header("Damage Dealer")]
-    [Serialize] public float damage;
+    [SerializeField] public float damage;
 
     private Vector3 gizmoDrawOri;
     private Vector3 gizmoDrawDir;
@@ -14,7 +14,7 @@ public class Spell_Damage : BaseSpell
         //Debug.Log("Initializing: " + spellName.ToString());
     }
 
-    public override void CastSpell(Vector3 cursorTarget, LayerMask collisionMask, string casterTag, Transform spellOrigin)
+    public override bool CastSpell(SpellBook castingParent, Vector3 cursorTarget, LayerMask collisionMask, string casterTag, Transform spellOrigin)
     {
         //Debug.Log("Casting: " + spellName.ToString());
         Vector3 direction = (cursorTarget - spellOrigin.position).normalized;
@@ -30,7 +30,13 @@ public class Spell_Damage : BaseSpell
             //we hit an enemy
             if (hit.collider.GetComponent<Enemy>().isMarked || hit.collider.GetComponent<Enemy>().markResist == -1)
                 hit.collider.GetComponent<Enemy>().TakeDamage(damage);
+
+            /*
+            else if (hit.collider.GetComponent<PlayerController>().isMarked || hit.collider.GetComponent<PlayerController>().markResist == -1)
+                hit.collider.GetComponent<PlayerController>().TakeDamage(damage);
+            */
         }
+        return true;
     }
     private void OnDrawGizmos()
     {

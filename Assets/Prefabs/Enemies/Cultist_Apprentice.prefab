@@ -48,7 +48,7 @@ GameObject:
   - component: {fileID: 7245553896998558752}
   - component: {fileID: 3362500929292835205}
   - component: {fileID: 2913389021133397008}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Body
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -230,6 +230,8 @@ MonoBehaviour:
   superiorInRangeFearModifier: 0.5
   rank: 0
   hiding: 0
+  isDead: 0
+  isDesicated: 0
   agent: {fileID: 0}
   investigateTarget: {fileID: 0}
   currentPathSlot: -1
@@ -245,7 +247,7 @@ MonoBehaviour:
   playerIdentityKnown: 0
   initialRotation: {x: 0, y: 0, z: 0, w: 0}
   awareness: {fileID: 0}
-  cultistRank: 2
+  cultistRank: 3
 --- !u!114 &2901960742200145893
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -871,7 +873,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 604163344571440485}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: CultistMConnected
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1311,7 +1313,7 @@ GameObject:
   - component: {fileID: 5643345815483492646}
   - component: {fileID: 4778649444238522587}
   - component: {fileID: 2515960480464780376}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Head
   m_TagString: Untagged
   m_Icon: {fileID: 0}

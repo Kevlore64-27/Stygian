@@ -35,7 +35,7 @@ public class BaseSpell : MonoBehaviour
 
     protected virtual void Initialize(){}
 
-    public virtual void CastSpell(Vector3 cursorTarget,LayerMask collisionLayers, string casterTag = null, Transform spellOrigin = null) { }
+    public virtual bool CastSpell(SpellBook castingParent, Vector3 cursorTarget,LayerMask collisionLayers, string casterTag = null, Transform spellOrigin = null) { return true; }
 
     public IEnumerator SpellCooldown()
     {

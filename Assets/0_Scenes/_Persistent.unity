@@ -1240,6 +1240,10 @@ MonoBehaviour:
   hoverText: {fileID: 1049646059}
   playerDetectionSource: {fileID: 0}
   playerSpellBook: {fileID: 403548669}
+  markResist: -1
+  health: 0
+  maxHealth: 1
+  isMarked: 0
   walkDetectionVolume: 3
   crouchDetectionVolume: 1
   sprintDetectionVolume: 5
@@ -1328,10 +1332,11 @@ MonoBehaviour:
   - {fileID: -117734519694097934, guid: c1fea0ae7b9c894419f0ff45596ec7eb, type: 3}
   - {fileID: 1237116434555687785, guid: 5d760a1938e6bb4418a39613ff3a8088, type: 3}
   preparedSpells:
+  - {fileID: 5612114262932682287, guid: 181d7a5739718b0438a4cec79e10fd61, type: 3}
   - {fileID: -4888178304571901362, guid: ed16003bf2ff87043a8d2b1225acdb28, type: 3}
   - {fileID: -8413814420148698356, guid: edac6bf7035adcf49865c1bd1860d3e0, type: 3}
   - {fileID: -8218091601982390378, guid: 43e8e3f0ae17eb84ba14ab5c18dff0df, type: 3}
-  - {fileID: 5612114262932682287, guid: 181d7a5739718b0438a4cec79e10fd61, type: 3}
+  - {fileID: -5079207630494602142, guid: 09f98b7402f838a47b31700aa2f77997, type: 3}
   maxHeat: 1000
   currentHeat: 0
   heatRegenDelay: 3

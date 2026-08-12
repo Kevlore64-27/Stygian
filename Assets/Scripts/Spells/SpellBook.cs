@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -30,7 +31,6 @@ public class SpellBook : MonoBehaviour, ISaveable
 
     Coroutine heatDecayCoroutine;
 
-
     private void Awake()
     {
         Initialize();
@@ -48,6 +48,12 @@ public class SpellBook : MonoBehaviour, ISaveable
 
         foreach (BaseSpell spell in preparedSpells)
             spell.onCooldown = false;
+    }
+
+    public void SpellFailed(float heatToRefund)
+    {
+        StartCoroutine(UpdateHeat(heatToRefund));
+
     }
 
     public bool CheckCooldown()
@@ -99,23 +105,37 @@ public class SpellBook : MonoBehaviour, ISaveable
         }
 
         //cast a ray from camera through center of screen and return the position in worldspace that it hits
-        RaycastHit hit;
-        Physics.Raycast(camTrans.position, camTrans.forward, out hit, maxTargetRange, spellCollisionLayers);
+        Physics.Raycast(camTrans.position, camTrans.forward, out RaycastHit hit, maxTargetRange, spellCollisionLayers);
+
+        if (hit.point == Vector3.zero)
+        {
+            Debug.LogError("Found no cursorTarget while attempting to cast " + preparedSpells[currentSpellIndex].spellName);
+            preparedSpells[currentSpellIndex].cooldownCoroutine = StartCoroutine(preparedSpells[currentSpellIndex].SpellCooldown());
+            return;
+        }
 
         //find the relevant spell prefab and create a copy of it
         GameObject spellOBJ = Instantiate(SpellManager.Instance.spellPrefabs[preparedSpells[currentSpellIndex]]);
         spellOBJ.GetComponent<BaseSpell>().enabled = true;
         spellOBJ.transform.SetParent(SpellManager.Instance.transform);
 
-        spellOBJ.GetComponent<BaseSpell>().CastSpell(hit.point, spellCollisionLayers, casterTag, spellOrigin);
+        if (spellOBJ.GetComponent<BaseSpell>().CastSpell(this, hit.point, spellCollisionLayers, casterTag, spellOrigin))
+        {
+            //ensure that the spell gets destroyed at some point
+            Destroy(spellOBJ, spellOBJ.GetComponent<BaseSpell>().lifetime);
 
-        //ensure that the spell gets destroyed at some point
-        Destroy(spellOBJ, spellOBJ.GetComponent<BaseSpell>().lifetime);
+            //start a cooldown on the spell that was cast
+            preparedSpells[currentSpellIndex].cooldownCoroutine = StartCoroutine(preparedSpells[currentSpellIndex].SpellCooldown());
 
-        //start a cooldown on the spell that was cast
-        preparedSpells[currentSpellIndex].cooldownCoroutine = StartCoroutine(preparedSpells[currentSpellIndex].SpellCooldown());
+            StartCoroutine(UpdateHeat(preparedSpells[currentSpellIndex].heatCost));
 
-        StartCoroutine(UpdateHeat(preparedSpells[currentSpellIndex].heatCost));
+        }
+        else
+        {
+            Destroy(spellOBJ);
+            Debug.LogWarning("Failed to cast " + preparedSpells[currentSpellIndex].spellName);
+        }
+
     }
 
     IEnumerator UpdateHeat(float heatToAdd)
@@ -123,7 +143,9 @@ public class SpellBook : MonoBehaviour, ISaveable
         if(heatDecayCoroutine != null)
             StopCoroutine(heatDecayCoroutine);
         
-        currentHeat += heatToAdd;
+        //ensure that the system doesnt break if we try to add a negative value
+            //for example, if a spell fails after being cast and we want to refund the heat
+        currentHeat += Mathf.Max(currentHeat + heatToAdd, 0);
 
         heatMeter.transform.localScale = new Vector3(1, currentHeat / maxHeat, 1);
 

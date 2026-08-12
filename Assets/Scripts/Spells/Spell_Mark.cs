@@ -17,7 +17,7 @@ public class Spell_Mark : BaseSpell
     }
 
     //occurs once, shortly after initialize
-    public override void CastSpell(Vector3 cursorTarget, LayerMask collisionMask, string casterTag, Transform spellOrigin)
+    public override bool CastSpell(SpellBook castingParent, Vector3 cursorTarget, LayerMask collisionMask, string casterTag, Transform spellOrigin)
     {
         //Debug.Log("Casting: " + spellName.ToString());
         Vector3 direction = (cursorTarget - spellOrigin.position).normalized;
@@ -25,14 +25,20 @@ public class Spell_Mark : BaseSpell
         gizmoDrawOri = spellOrigin.position;
         gizmoDrawDir = direction;
 
-        //Debug.DrawRay(spellOrigin.position, direction, Color.orangeRed);
         if (Physics.Raycast(spellOrigin.position, direction, out RaycastHit hit, range, collisionMask))
         {
             Debug.Log(spellName.ToString() + " has hit: " + hit.collider.name);
-            //we hit an enemy
+
+            //we hit something.
+            //if this is cast by an enemy, it should only hit players
+            //if this is cast by the player, it should only hit enemies
+
             if (hit.collider.GetComponent<Enemy>() != null)
                 hit.collider.GetComponent<Enemy>().StartCoroutine(hit.collider.GetComponent<Enemy>().BecomeMarked(markPower, markDuration));
+            else if (hit.collider.GetComponent<PlayerController>() != null)
+                hit.collider.GetComponent<PlayerController>().StartCoroutine(hit.collider.GetComponent<PlayerController>().BecomeMarked(markPower, markDuration));
         }
+        return true;
     }
 
     private void OnDrawGizmos()

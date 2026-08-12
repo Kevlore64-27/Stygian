@@ -8,13 +8,29 @@ using static Unity.VisualScripting.Member;
 
 public class PlayerController : MonoBehaviour, ISaveable
 {
+    static PlayerController instance;
+    public static PlayerController Instance
+    {
+        get
+        {
+            if (instance == null) instance = FindAnyObjectByType<PlayerController>();
+            return instance;
+        }
+    }
+
     [Header("References")]
-    [SerializeField] private CharacterController characterController;
+    [SerializeField] public CharacterController characterController;
     [SerializeField] private Camera cam;
     [SerializeField] private PlayerInputHandler playerInputHandler;
     [SerializeField] private TMP_Text hoverText;
     [SerializeField] private AudioDetectionSource playerDetectionSource;
     [SerializeField] public SpellBook playerSpellBook;
+
+    [Header("Resistances")]
+    [SerializeField] public int markResist = -1;
+    [SerializeField] public float health;
+    [SerializeField] private float maxHealth;
+    public bool isMarked;
 
     [Header("Detection Parameters")]
     [SerializeField] float walkDetectionVolume;
@@ -72,6 +88,7 @@ public class PlayerController : MonoBehaviour, ISaveable
     private float currentHeight;
     private float targetHeight;
 
+
     private Vector3 initCamPos;
 
     public bool rotationLock = false;
@@ -89,6 +106,8 @@ public class PlayerController : MonoBehaviour, ISaveable
         {
             hoverText.text = null;
         }
+
+        health = maxHealth;
         Initialize();
     }
 
@@ -110,6 +129,42 @@ public class PlayerController : MonoBehaviour, ISaveable
         HandleCrouch();
         HandleSpellBook();
     }
+
+    #region Spell Interaction
+    public virtual IEnumerator BecomeMarked(int markPower, float markDur)
+    {
+        if (markPower >= markResist)
+        {
+            //apply the marked condition for x duration
+            isMarked = true;
+
+            yield return new WaitForSeconds(markDur);
+        }
+        else
+        {
+            yield return null;
+        }
+        isMarked = false;
+    }
+    public void TakeDamage(float damage)
+    {
+        health -= damage;
+        isMarked = false;
+    }
+    public bool RegainHealth(float healthToAdd)
+    {
+        if (health == maxHealth)
+            return false;
+        
+        Debug.Log("Healing " + gameObject.name + " by " + healthToAdd);
+        health = Mathf.Clamp(health + healthToAdd, 0, maxHealth);
+
+        //TODO: Add health Hud element update
+
+        return true;
+    }
+
+    #endregion
 
     private void HandleSpellBook()
     {
@@ -319,6 +374,9 @@ public class PlayerController : MonoBehaviour, ISaveable
     {
         return new SaveData
         {
+            health_Save = health,
+            maxHealth_Save = maxHealth,
+            
             posX_Save = gameObject.transform.position.x,
             posY_Save = gameObject.transform.position.y,
             posZ_Save = gameObject.transform.position.z,
@@ -329,11 +387,15 @@ public class PlayerController : MonoBehaviour, ISaveable
             rotW_Save = gameObject.transform.rotation.w
 
         };
+
     }
 
     public void RestoreState(object state)
     {
         var saveData = (SaveData)state;
+
+        health = saveData.health_Save;
+        maxHealth = saveData.maxHealth_Save;
 
         characterController.enabled = false;
         gameObject.transform.position = new Vector3(saveData.posX_Save, saveData.posY_Save, saveData.posZ_Save);
@@ -344,6 +406,9 @@ public class PlayerController : MonoBehaviour, ISaveable
     [Serializable]
     struct SaveData
     {
+        public float health_Save;
+        public float maxHealth_Save;
+
         public float posX_Save, posY_Save, posZ_Save;
         public float rotX_Save, rotY_Save, rotZ_Save, rotW_Save;
     }

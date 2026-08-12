@@ -13,18 +13,20 @@ public class Enemy : AdvancedFSM, ISaveable
 {
     public enum eCultistRank
     {
-        Initiate = 0,
-        Sentinel = 1,
-        Apprentice = 2,
-        Prophet = 3
+        NULL = 0,
+        Initiate = 1,
+        Sentinel = 2,
+        Apprentice = 3,
+        Prophet = 4
     }
 
     public enum eMonsterRank
     {
-        Decayed = 0,
-        Brute = 1,
-        Wicker = 2,
-        Warden = 3,
+        NULL = 0,
+        Decayed = 1,
+        Brute = 2,
+        Wicker = 3,
+        Warden = 4,
     }
 
     // action event for nearby members of the same faction to subscribe to. triggers when this enemy takes damage
@@ -110,7 +112,9 @@ public class Enemy : AdvancedFSM, ISaveable
 
 
     [HideInInspector] public int rank;
-    [HideInInspector] public bool hiding;
+    [HideInInspector] public bool hiding = false;
+     public bool isDead = false;
+     public bool isDesicated = false;
 
     [HideInInspector] public NavMeshAgent agent;
     [HideInInspector] public GameObject investigateTarget;
@@ -140,6 +144,7 @@ public class Enemy : AdvancedFSM, ISaveable
 
     private void Awake()
     {
+        health = maxHealth;
         Initialize();
     }
 
@@ -179,7 +184,6 @@ public class Enemy : AdvancedFSM, ISaveable
         else
             rank = -1;
 
-        health = maxHealth;
     }
     
     public bool ChangeFear(float fearChangeValue)
@@ -370,6 +374,12 @@ public class Enemy : AdvancedFSM, ISaveable
             PerformTransition(Transition.Killed);
 
         OnWitnessTakeDamage?.Invoke();
+    }
+
+    public void RegainHealth(float healthToAdd)
+    {
+        Debug.Log("Healing " + gameObject.name + " by " + healthToAdd);
+        health = Mathf.Clamp(health+ healthToAdd, 0, maxHealth);
     }
 
     #endregion
@@ -604,6 +614,8 @@ public class Enemy : AdvancedFSM, ISaveable
     {
         return new SaveData
         {
+            isDead_Save = isDead,
+            isDesicated_Save = isDesicated,
 
             fear_Save = fear,
             health_Save = health,
@@ -638,6 +650,9 @@ public class Enemy : AdvancedFSM, ISaveable
 
         GetComponent<Collider>().enabled = false;
 
+        isDead = saveData.isDead_Save;
+        isDesicated = saveData.isDead_Save;
+
         fear = saveData.fear_Save;
         health = saveData.health_Save;
 
@@ -661,6 +676,8 @@ public class Enemy : AdvancedFSM, ISaveable
     [Serializable]
     struct SaveData
     {
+        public bool isDead_Save;
+        public bool isDesicated_Save;
 
         public float posX_Save, posY_Save, posZ_Save;
         public float rotX_Save, rotY_Save, rotZ_Save, rotW_Save;

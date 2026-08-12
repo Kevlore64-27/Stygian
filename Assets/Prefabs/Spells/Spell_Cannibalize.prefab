@@ -52,4 +52,8 @@ MonoBehaviour:
   onCooldown: 0
   cooldownTime: 1
   lifetime: 5
-  range: 0
+  range: 5
+  healthGainModifier: 1
+  allowedCorpseMask:
+    serializedVersion: 2
+    m_Bits: 256
