@@ -5,6 +5,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
+[RequireComponent(typeof(SaveableEntity))]
 public class SpellBook : MonoBehaviour, ISaveable
 {
     [Header("Spell List")]
@@ -12,24 +13,26 @@ public class SpellBook : MonoBehaviour, ISaveable
     [SerializeField] public List<BaseSpell> preparedSpells;
 
     [Header("Casting Properties")]
-    [SerializeField] float maxHeat = 1000;
-    [SerializeField] float currentHeat = 0;
-    [SerializeField] float heatRegenDelay = 3;
-    [SerializeField] float heatRegenRate = 10;
-    [SerializeField] bool overHeat = false;
+    [SerializeField] protected float maxHeat = 1000;
+    [SerializeField] protected float currentHeat = 0;
+    [SerializeField] protected float heatRegenDelay = 3;
+    [SerializeField] protected float heatRegenRate = 10;
+    [SerializeField] protected bool overHeat = false;
     [SerializeField] public float maxTargetRange = 100;
 
     [Header("References")]
-    [SerializeField] private Image currentSpellImage;
-    [SerializeField] private GameObject heatMeter;
-    [SerializeField] public Transform spellOrigin;
+    [SerializeField] protected Image currentSpellImage;
+    [SerializeField] protected GameObject heatMeter;
+    [SerializeField] protected Transform spellOrigin;
     [SerializeField] public LayerMask spellCollisionLayers;
     [SerializeField] public AnimationCurve easeCurve;
 
     [HideInInspector] public int currentSpellIndex;
     [HideInInspector] public string casterTag;
 
-    Coroutine heatDecayCoroutine;
+    protected Coroutine heatDecayCoroutine;
+
+    #region Initialization
 
     private void Awake()
     {
@@ -48,18 +51,39 @@ public class SpellBook : MonoBehaviour, ISaveable
 
         foreach (BaseSpell spell in preparedSpells)
             spell.onCooldown = false;
+
+
+
+        if(currentHeat > 0)
+            heatDecayCoroutine = StartCoroutine(DecayHeat());
     }
 
-    public void SpellFailed(float heatToRefund)
-    {
-        StartCoroutine(UpdateHeat(heatToRefund));
+    #endregion
 
-    }
+    #region Spell Limitation
 
     public bool CheckCooldown()
     {
         return preparedSpells[currentSpellIndex].onCooldown;
     }
+
+    public virtual bool CheckSilenced()
+    {
+        if (GetComponent<PlayerController>() != null)
+        {
+            return GetComponent<PlayerController>().isSilenced;
+        }
+        else
+        {
+            Debug.LogWarning("Failed to find PlayerController Script while searching for silenced condition");
+            return true;
+        }
+
+    }
+
+    #endregion
+
+    #region Book Navigation
 
     public void SelectPreviousSpell()
     {
@@ -85,7 +109,9 @@ public class SpellBook : MonoBehaviour, ISaveable
             Debug.LogError("Cannot perform Previous Spell Selection: Selected spell does not exist");
     }
 
-    public void CastSelectedSpell(Transform camTrans)
+    #endregion
+
+    public virtual void CastSelectedSpell(Transform camTrans)
     {
 
         if (preparedSpells[currentSpellIndex] == null)
@@ -93,9 +119,14 @@ public class SpellBook : MonoBehaviour, ISaveable
             Debug.LogError("Selected spell does not exist");
             return;
         }
-        if (preparedSpells[currentSpellIndex].onCooldown)
+        if (CheckCooldown())
         {
             Debug.LogError("Selected spell is onCooldown");
+            return;
+        }
+        if (CheckSilenced())
+        {
+            Debug.LogError("Attempting to cast while silenced!");
             return;
         }
         if (overHeat)
@@ -137,6 +168,8 @@ public class SpellBook : MonoBehaviour, ISaveable
         }
 
     }
+
+    #region Heat
 
     IEnumerator UpdateHeat(float heatToAdd)
     {
@@ -195,24 +228,29 @@ public class SpellBook : MonoBehaviour, ISaveable
         }
     }
 
+    #endregion
 
     #region Saving
-    public object CaptureState()
+    public virtual object CaptureState()
     {
         return new SaveData
         {
             currentHeat_Save = currentHeat,
+            maxHeat_Save = maxHeat,
+
             currentSpellIndex_Save = currentSpellIndex,
             knownSpells_Save = knownSpells,
             preparedSpells_Save = preparedSpells
         };
     }
 
-    public void RestoreState(object state)
+    public virtual void RestoreState(object state)
     {
         var saveData = (SaveData)state;
 
         currentHeat = saveData.currentSpellIndex_Save;
+        maxHeat = saveData.maxHeat_Save;
+
         currentSpellIndex = saveData.currentSpellIndex_Save;
         knownSpells = saveData.knownSpells_Save;
         preparedSpells = saveData.preparedSpells_Save;
@@ -222,6 +260,9 @@ public class SpellBook : MonoBehaviour, ISaveable
     struct SaveData
     {
         public float currentHeat_Save;
+        public float maxHeat_Save;
+
+        public bool silenced_Save;
 
         public int currentSpellIndex_Save;
         public List<BaseSpell> knownSpells_Save;

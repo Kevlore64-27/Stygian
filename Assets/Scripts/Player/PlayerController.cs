@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using static Unity.VisualScripting.Member;
 
+[RequireComponent(typeof(SaveableEntity))]
 public class PlayerController : MonoBehaviour, ISaveable
 {
     static PlayerController instance;
@@ -27,10 +28,13 @@ public class PlayerController : MonoBehaviour, ISaveable
     [SerializeField] public SpellBook playerSpellBook;
 
     [Header("Resistances")]
-    [SerializeField] public int markResist = -1;
     [SerializeField] public float health;
     [SerializeField] private float maxHealth;
-    public bool isMarked;
+    [SerializeField] public int markResist = -1;
+    public bool isMarked; 
+    [SerializeField] public int silenceResist = -1;
+    public bool isSilenced;
+
 
     [Header("Detection Parameters")]
     [SerializeField] float walkDetectionVolume;
@@ -100,6 +104,8 @@ public class PlayerController : MonoBehaviour, ISaveable
     private float mouseXRotation => playerInputHandler.RotationInput.x * mouseSensitivity;
     private float mouseYRotation => playerInputHandler.RotationInput.y * mouseSensitivity;
 
+    #region Initialization
+
     private void Awake()
     {
         if (hoverText != null)
@@ -108,6 +114,8 @@ public class PlayerController : MonoBehaviour, ISaveable
         }
 
         health = maxHealth;
+        currentDetectionVolume = walkDetectionVolume;
+
         Initialize();
     }
 
@@ -117,54 +125,19 @@ public class PlayerController : MonoBehaviour, ISaveable
         Cursor.visible = false;
         standingHeight = currentHeight = characterController.height;
         targetHeight = standingHeight;
-        initCamPos = cam.transform.localPosition;
-        footstepCoroutine = StartCoroutine(PlayFootSteps());
-        currentDetectionVolume = walkDetectionVolume;
-    }
-
-    private void Update()
-    {
-        UpdateHoverText();
-        HandleInteract();
-        HandleCrouch();
-        HandleSpellBook();
-    }
-
-    #region Spell Interaction
-    public virtual IEnumerator BecomeMarked(int markPower, float markDur)
-    {
-        if (markPower >= markResist)
-        {
-            //apply the marked condition for x duration
-            isMarked = true;
-
-            yield return new WaitForSeconds(markDur);
-        }
-        else
-        {
-            yield return null;
-        }
-        isMarked = false;
-    }
-    public void TakeDamage(float damage)
-    {
-        health -= damage;
-        isMarked = false;
-    }
-    public bool RegainHealth(float healthToAdd)
-    {
-        if (health == maxHealth)
-            return false;
+        initCamPos = cam.transform.localPosition; 
         
-        Debug.Log("Healing " + gameObject.name + " by " + healthToAdd);
-        health = Mathf.Clamp(health + healthToAdd, 0, maxHealth);
-
-        //TODO: Add health Hud element update
-
-        return true;
+        if (footstepCoroutine != null)
+        {
+            StopCoroutine(footstepCoroutine);
+            footstepCoroutine = null;
+        }
+        footstepCoroutine = StartCoroutine(PlayFootSteps());
     }
 
     #endregion
+
+    #region Spell Interaction
 
     private void HandleSpellBook()
     {
@@ -188,6 +161,53 @@ public class PlayerController : MonoBehaviour, ISaveable
             playerSpellBook.CastSelectedSpell(cam.transform);
             playerInputHandler.CastTriggered = false;
         }
+    }
+
+    public virtual IEnumerator BecomeMarked(int markPower, float markDur)
+    {
+        if (markPower >= markResist)
+        {
+            //apply the marked condition for x duration
+            isMarked = true;
+
+            yield return new WaitForSeconds(markDur);
+        }
+        else
+        {
+            yield return null;
+        }
+        isMarked = false;
+    }
+
+    public void TakeDamage(float damage)
+    {
+        health -= damage;
+        isMarked = false;
+    }
+
+    public bool RegainHealth(float healthToAdd)
+    {
+        if (health == maxHealth)
+            return false;
+        
+        Debug.Log("Healing " + gameObject.name + " by " + healthToAdd);
+        health = Mathf.Clamp(health + healthToAdd, 0, maxHealth);
+
+        //TODO: Add health Hud element update
+
+        return true;
+    }
+
+    #endregion
+
+    #region Updates
+
+    private void Update()
+    {
+        UpdateHoverText();
+        HandleInteract();
+        HandleCrouch();
+        HandleSpellBook();
     }
 
     private void FixedUpdate()
@@ -219,13 +239,9 @@ public class PlayerController : MonoBehaviour, ISaveable
 
     }
 
-    private Vector3 CalculateWorldDirection()
-    {
-        var inputDir = new Vector3(playerInputHandler.MovementInput.x, 0.0f, playerInputHandler.MovementInput.y);
-        var worldDirection = transform.TransformDirection(inputDir);
+    #endregion
 
-        return worldDirection.normalized;
-    }
+    #region Movement
 
     private void HandleJumping()
     {
@@ -243,7 +259,40 @@ public class PlayerController : MonoBehaviour, ISaveable
             currentMovement.y += Physics.gravity.y * gravityMultiplier * Time.deltaTime;
         }
     }
-    
+
+    private void HandleCrouch()
+    {
+        if (playerInputHandler.CrouchTriggered && !isSprinting)
+        {
+            isCrouching = true;
+            targetHeight = crouchHeight;
+        }
+        else
+        {
+            isCrouching = false;
+            var rayCastPos = transform.position + new Vector3(0.0f, currentHeight / 2, 0.0f);
+            var rayCastDist = 0.2f;
+
+            if (Physics.Raycast(rayCastPos, Vector3.up, out RaycastHit hit, rayCastDist))
+            {
+                var distToCeiling = hit.point.y - rayCastPos.y;
+                targetHeight = Mathf.Max(currentHeight + distToCeiling - 0.1f, crouchHeight);
+            }
+            else
+            {
+                targetHeight = standingHeight;
+            }
+        }
+
+        currentHeight = Mathf.Lerp(currentHeight, targetHeight, crouchTransitionSpeed * Time.deltaTime);
+
+        var halfHeight = new Vector3(0.0f, (standingHeight - currentHeight) / 2, 0.0f);
+        var newCamPos = initCamPos - halfHeight;
+
+        cam.transform.localPosition = newCamPos;
+        characterController.height = currentHeight;
+    }
+
     private void HandleMovement()
     {
         if (playerInputHandler.SprintTriggered && !isCrouching)
@@ -296,51 +345,12 @@ public class PlayerController : MonoBehaviour, ISaveable
         }
     }
 
-    private void HandleInteract()
+    private Vector3 CalculateWorldDirection()
     {
-        if (playerInputHandler.InteractTriggered)
-        {
-            playerInputHandler.InteractTriggered = false;
+        var inputDir = new Vector3(playerInputHandler.MovementInput.x, 0.0f, playerInputHandler.MovementInput.y);
+        var worldDirection = transform.TransformDirection(inputDir);
 
-            var ray = new Ray(cam.transform.position, cam.transform.forward);
-            if(Physics.Raycast(ray, out RaycastHit hit, interactDistance))
-            {
-                // TODO: Handle interactions here
-            }
-        }
-    }
-
-    private void HandleCrouch()
-    {
-        if (playerInputHandler.CrouchTriggered && !isSprinting)
-        {
-            isCrouching = true;
-            targetHeight = crouchHeight;
-        }
-        else
-        {
-            isCrouching = false;
-            var rayCastPos = transform.position + new Vector3(0.0f, currentHeight / 2, 0.0f);
-            var rayCastDist = 0.2f;
-
-            if (Physics.Raycast(rayCastPos, Vector3.up, out RaycastHit hit, rayCastDist))
-            {
-                var distToCeiling = hit.point.y - rayCastPos.y;
-                targetHeight = Mathf.Max(currentHeight + distToCeiling - 0.1f, crouchHeight);
-            }
-            else
-            {
-                targetHeight = standingHeight;
-            }
-        }
-
-        currentHeight = Mathf.Lerp(currentHeight, targetHeight, crouchTransitionSpeed * Time.deltaTime);
-        
-        var halfHeight = new Vector3(0.0f, (standingHeight - currentHeight) / 2, 0.0f);
-        var newCamPos = initCamPos - halfHeight;
-
-        cam.transform.localPosition = newCamPos;
-        characterController.height = currentHeight;
+        return worldDirection.normalized;
     }
 
     private IEnumerator PlayFootSteps()
@@ -367,8 +377,28 @@ public class PlayerController : MonoBehaviour, ISaveable
             }
         }
     }
-    #region Saving
 
+    #endregion
+
+    #region Interaction
+
+    private void HandleInteract()
+    {
+        if (playerInputHandler.InteractTriggered)
+        {
+            playerInputHandler.InteractTriggered = false;
+
+            var ray = new Ray(cam.transform.position, cam.transform.forward);
+            if(Physics.Raycast(ray, out RaycastHit hit, interactDistance))
+            {
+                // TODO: Handle interactions here
+            }
+        }
+    }
+
+    #endregion
+
+    #region Saving
 
     public object CaptureState()
     {
@@ -376,7 +406,11 @@ public class PlayerController : MonoBehaviour, ISaveable
         {
             health_Save = health,
             maxHealth_Save = maxHealth,
-            
+
+            //isSilenced_Save = isSilenced,
+
+            currentDetectionVolume_Save = currentDetectionVolume,
+
             posX_Save = gameObject.transform.position.x,
             posY_Save = gameObject.transform.position.y,
             posZ_Save = gameObject.transform.position.z,
@@ -397,6 +431,10 @@ public class PlayerController : MonoBehaviour, ISaveable
         health = saveData.health_Save;
         maxHealth = saveData.maxHealth_Save;
 
+       //isSilenced = saveData.isSilenced_Save;
+
+        currentDetectionVolume = saveData.currentDetectionVolume_Save;
+
         characterController.enabled = false;
         gameObject.transform.position = new Vector3(saveData.posX_Save, saveData.posY_Save, saveData.posZ_Save);
         gameObject.transform.rotation = new Quaternion(saveData.rotX_Save, saveData.rotY_Save, saveData.rotZ_Save, saveData.rotW_Save);
@@ -408,6 +446,10 @@ public class PlayerController : MonoBehaviour, ISaveable
     {
         public float health_Save;
         public float maxHealth_Save;
+
+        //public bool isSilenced_Save;
+
+        public float currentDetectionVolume_Save;
 
         public float posX_Save, posY_Save, posZ_Save;
         public float rotX_Save, rotY_Save, rotZ_Save, rotW_Save;

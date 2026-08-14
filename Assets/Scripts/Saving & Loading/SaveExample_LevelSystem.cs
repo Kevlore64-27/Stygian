@@ -20,6 +20,7 @@ using UnityEngine;
 // Step 4: also in RestoreState, under what we did in Step 3, assign your inspector variables with the values passed in by the method.
 // This will be used when Loading game data
 
+[RequireComponent(typeof(SaveableEntity))]
 public class SaveExample_LevelSystem : MonoBehaviour, ISaveable
 {
     // Inspector exposed variables, things that we use to set defaults in inspector

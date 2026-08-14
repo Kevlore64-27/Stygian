@@ -5,6 +5,9 @@ public class CultistAI : Enemy
 
     public eCultistRank cultistRank;
 
+    [Header("Spells")]
+    [SerializeField] public Enemy_SpellBook spellBook;
+
     public override void ReportCanSee(DetectableTarget target)
     {
         awareness.ReportCanSee(target);

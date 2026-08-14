@@ -4,9 +4,12 @@ using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Timeline;
 using UnityEngine.UI;
 using UnityEngine.UIElements;
 
+
+[RequireComponent(typeof(SaveableEntity))]
 [RequireComponent(typeof(AwarenessSystem))]
 [RequireComponent(typeof(NavMeshAgent))]
 public class Enemy : AdvancedFSM, ISaveable
@@ -85,6 +88,8 @@ public class Enemy : AdvancedFSM, ISaveable
     [SerializeField] private float maxHealth;
     [SerializeField] public int markResist;
     public bool isMarked;
+    [SerializeField] public int silenceResist;
+    public bool isSilenced = false;
 
     [Header("References")]
     [SerializeField] public GameObject S_N_Indicator;
@@ -93,7 +98,8 @@ public class Enemy : AdvancedFSM, ISaveable
     [SerializeField] private bool debugDraw;
     [SerializeField] private TMP_Text stateText;
     [SerializeField] private TMP_Text feedbackDisplay;
-    [SerializeField] public GameObject spellConditionMarker;
+    [SerializeField] public GameObject spellSilencedIndicator;
+    [SerializeField] public GameObject spellMarkedIndicator;
     [SerializeField] public GameObject viewCone;
     [SerializeField] public Enemy superiorScript = null;
 
@@ -333,6 +339,35 @@ public class Enemy : AdvancedFSM, ISaveable
 
     #region Spell Interaction
     
+    public virtual IEnumerator BecomeSilenced(int silencePower, float silenceDur)
+    {
+        if (silencePower >= silenceResist)
+        {
+            //apply the silenced condition for x duration
+            isSilenced = true;
+
+            //display a hud element to show this enemy is silenced
+            UnityEngine.UI.Image spellConditionImage = spellSilencedIndicator.GetComponent<UnityEngine.UI.Image>();
+
+            spellConditionImage.enabled = true;
+            spellConditionImage.sprite = SpellManager.Instance.spellLookup[BaseSpell.eSpellType.Silence.ToString()].spellImage;
+
+            yield return new WaitForSeconds(silenceDur);
+
+            //disable the hud element
+            spellConditionImage.enabled = false;
+            spellConditionImage.sprite = null;
+
+        }
+        else
+        {
+            //communicate to the player that the spell wont work on this enemy
+            yield return null;
+        }
+        isSilenced = false;
+
+    }
+
     public virtual IEnumerator BecomeMarked(int markPower, float markDur)
     {
         if (markPower >= markResist)
@@ -341,7 +376,7 @@ public class Enemy : AdvancedFSM, ISaveable
             isMarked = true;
 
             //display a hud element to show this enemy is marked
-            UnityEngine.UI.Image spellConditionImage = spellConditionMarker.GetComponent<UnityEngine.UI.Image>();
+            UnityEngine.UI.Image spellConditionImage = spellMarkedIndicator.GetComponent<UnityEngine.UI.Image>();
 
             spellConditionImage.enabled = true;
             spellConditionImage.sprite = SpellManager.Instance.spellLookup[BaseSpell.eSpellType.Mark.ToString()].spellImage;
@@ -366,7 +401,7 @@ public class Enemy : AdvancedFSM, ISaveable
         health -= damage;
         isMarked = false;
 
-        UnityEngine.UI.Image spellConditionImage = spellConditionMarker.GetComponent<UnityEngine.UI.Image>();
+        UnityEngine.UI.Image spellConditionImage = spellMarkedIndicator.GetComponent<UnityEngine.UI.Image>();
         spellConditionImage.enabled = false;
         spellConditionImage.sprite = null;
 

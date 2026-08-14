@@ -5,6 +5,9 @@ public class MonsterAI : Enemy
 
     public eMonsterRank monsterRank;
 
+    [Header("Spells")] 
+    [SerializeField] public Enemy_SpellBook spellBook;      // please note that the only spell a monster should have access to is Cannibalize
+
     protected override void ConstructFSM()
     {
         //TODO: Implement other states
