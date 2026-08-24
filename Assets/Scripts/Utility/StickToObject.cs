@@ -1,6 +1,8 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
-public class StickToPlayer : MonoBehaviour
+public class StickToObject : MonoBehaviour
 {
     public Transform whereToStick;
 

@@ -121,8 +121,8 @@ public class PlayerController : MonoBehaviour, ISaveable
 
     private void Initialize()
     {
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        //Cursor.lockState = CursorLockMode.Locked;
+        //Cursor.visible = false;
         standingHeight = currentHeight = characterController.height;
         targetHeight = standingHeight;
         initCamPos = cam.transform.localPosition; 
