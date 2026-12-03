@@ -220,7 +220,7 @@ public class PlayerController : MonoBehaviour, ISaveable
 
     private void LateUpdate()
     {
-        HandleRotation();
+        //HandleRotation();
     }
 
     private void UpdateHoverText()
@@ -313,10 +313,14 @@ public class PlayerController : MonoBehaviour, ISaveable
             currentDetectionVolume = walkDetectionVolume;
         }
 
+        /*
         var worldDir = CalculateWorldDirection();
         currentMovement.x = worldDir.x * currentSpeed;
         currentMovement.z = worldDir.z * currentSpeed;
+        */
 
+        currentMovement.x = playerInputHandler.MovementInput.x * currentSpeed;
+        currentMovement.z = playerInputHandler.MovementInput.y * currentSpeed;
         HandleJumping();
         characterController.Move(currentMovement * Time.deltaTime);
     }

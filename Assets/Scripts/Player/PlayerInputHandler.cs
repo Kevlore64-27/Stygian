@@ -90,13 +90,14 @@ public class PlayerInputHandler : MonoBehaviour
         }
         else Debug.LogError("Movement action not found!");
 
+        /*
         if (rotationAction != null)
         {
             rotationAction.performed += inputInfo => RotationInput = inputInfo.ReadValue<Vector2>();
             rotationAction.canceled += inputInfo => RotationInput = Vector2.zero;
         }
         else Debug.LogError("Rotation action not found!");
-
+        */
         if (jumpAction != null)
         {
             jumpAction.performed += inputInfo => JumpTriggered = true;
