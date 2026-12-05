@@ -220,7 +220,7 @@ public class PlayerController : MonoBehaviour, ISaveable
 
     private void LateUpdate()
     {
-        //HandleRotation();
+        HandleRotation();
     }
 
     private void UpdateHoverText()
@@ -340,8 +340,11 @@ public class PlayerController : MonoBehaviour, ISaveable
     {
         if (!rotationLock)
         {
+
+            /*
             ApplyHorizontalRotation(mouseXRotation);
             ApplyVerticalRotation(mouseYRotation);
+            */
         }
         else
         {
