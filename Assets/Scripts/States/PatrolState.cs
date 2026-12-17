@@ -18,10 +18,10 @@ public class PatrolState : FSMState
         enemyAI.hideSlotManager.ReleaseSlot(enemyAI.currentHideSlot, enemyAI.gameObject);
         enemyAI.currentHideSlot = 0;
 
-        enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathSlot, enemyAI.gameObject);
-        enemyAI.currentPathIndex = 0;
+        //enemyAI.patrolSlotManager.ReleaseSlot(enemyAI.currentPathSlot, enemyAI.gameObject);
+        //enemyAI.currentPathIndex = 0;
 
-        enemyAI.currentPathSlot = enemyAI.patrolSlotManager.ReserveClosestSlot(enemyAI.gameObject);
+        //enemyAI.currentPathSlot = enemyAI.patrolSlotManager.ReserveClosestSlot(enemyAI.gameObject);
 
         currentPath = enemyAI.patrolSlotManager.destinationPositions[enemyAI.currentPathSlot].GetComponent<Path>();
         destPos = currentPath.pathPoints[enemyAI.currentPathIndex].transform.position;

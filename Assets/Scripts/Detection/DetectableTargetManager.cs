@@ -23,6 +23,7 @@ public class DetectableTargetManager : MonoBehaviour
 
     private void Initialize()
     {
+        instance = this;
     }
 
     public void Register(DetectableTarget target)

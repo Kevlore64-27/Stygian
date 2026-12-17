@@ -424,7 +424,7 @@ public class Enemy : AdvancedFSM, ISaveable
     {
         //Vector3 targetLookDir;
         //Quaternion targetRotation;
-        Debug.LogWarning("Rotating Head to Center");
+        //Debug.LogWarning("Rotating Head to Center");
 
         do
         {
@@ -439,7 +439,7 @@ public class Enemy : AdvancedFSM, ISaveable
         Quaternion targetRotation;
         targetRotation = Quaternion.Euler(targetDir) * viewCone.transform.rotation;
 
-        Debug.LogWarning("Rotating Head to Target");
+        //Debug.LogWarning("Rotating Head to Target");
 
         while (Quaternion.Angle(viewCone.transform.rotation, targetRotation) > 0.01f)
         {
@@ -460,7 +460,7 @@ public class Enemy : AdvancedFSM, ISaveable
             awareness.ReportCanHear(source, location, category, intensity);
 
         }
-        //Debug.Log("Heard Sound " + category + " at " + location + " with intensity of " + intensity);
+        Debug.LogWarning("Heard Sound " + category + " at " + location + " with intensity of " + intensity);
     }
 
     public virtual void ReportCanSee(DetectableTarget target)
@@ -491,6 +491,8 @@ public class Enemy : AdvancedFSM, ISaveable
         feedbackDisplay.text = "There you are " + target.name + "!";
 
         ChangeFear(onNoticedFearChange);
+        //if (ChangeFear(onNoticedFearChange))
+        //PerformTransition(Transition.HearsNoise);
     }
 
     public void OnFullDetect(GameObject target)

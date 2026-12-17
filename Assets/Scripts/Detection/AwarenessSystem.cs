@@ -25,7 +25,7 @@ class TrackedTarget
         timeOfDetection = Time.time;
         awareness = Mathf.Clamp(Mathf.Max(awareness, minAwareness) + newAwareness, 0f, 2f);
 
-        //Debug.Log("Updating: Awareness is now " + awareness);
+        Debug.Log("Updating: Awareness is now " + awareness);
         if (oldAwareness < 2f && awareness >= 2f)
             return true;
         if (oldAwareness < 1f && awareness >= 1f)

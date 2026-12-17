@@ -116,6 +116,10 @@ public class PlayerController : MonoBehaviour, ISaveable
         health = maxHealth;
         currentDetectionVolume = walkDetectionVolume;
 
+    }
+    private void Start()
+    {
+
         Initialize();
     }
 
@@ -368,20 +372,22 @@ public class PlayerController : MonoBehaviour, ISaveable
             {
 
                 AISensorManager.Instance.OnSoundEmitted(gameObject, transform.position, EHeardSoundCategory.FootStep, currentDetectionVolume);
-            }
 
-            if (isSprinting)
-            {
-                yield return new WaitForSeconds(sprintStepDelay);
-            }
-            else if (isCrouching)
-            {
-                yield return new WaitForSeconds(crouchStepDelay);
+                if (isSprinting)
+                {
+                    yield return new WaitForSeconds(sprintStepDelay);
+                }
+                else if (isCrouching)
+                {
+                    yield return new WaitForSeconds(crouchStepDelay);
+                }
+                else
+                {
+                    yield return new WaitForSeconds(walkStepDelay);
+                }
             }
             else
-            {
-                yield return new WaitForSeconds(walkStepDelay);
-            }
+                yield return new WaitForSeconds(1f);
         }
     }
 

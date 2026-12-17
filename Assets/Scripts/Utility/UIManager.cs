@@ -25,6 +25,8 @@ public class UIManager : MonoBehaviour
     void Update()
     {
     }
+
+    /*
     private void OnDrawGizmos()
     {
         Vector2 mousePos = Mouse.current.position.ReadValue();
@@ -32,4 +34,5 @@ public class UIManager : MonoBehaviour
         //Vector3 drawPos = new Vector3(Input.mousePosition.x, PlayerController.Instance.transform.position.y, Input.mousePosition.y);
         Gizmos.DrawSphere(drawPos, mousePosRad);
     }
+    */
 }

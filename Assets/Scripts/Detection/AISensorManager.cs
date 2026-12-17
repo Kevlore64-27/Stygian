@@ -24,7 +24,7 @@ public class AISensorManager : MonoBehaviour
         }
     }
 
-    public List<AudioSensor> AllSensors { get; private set; } = new List<AudioSensor>();
+    public List<AudioSensor> AllSensors /*{ get; private set; }*/ = new List<AudioSensor>();
 
     void Awake()
     {

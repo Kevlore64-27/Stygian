@@ -3,7 +3,7 @@ using UnityEngine;
 [RequireComponent (typeof(Enemy))]
 public class AudioSensor : MonoBehaviour
 {
-    Enemy linkedAI;
+    [SerializeField] Enemy linkedAI;
 
     private void Awake()
     {
