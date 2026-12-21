@@ -319,7 +319,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60a3d90da67c181448d132afb7902ed4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CultistAI
-  fear: 0
+  fear: 65
   fearThreshholdLow: 40
   fearThreshholdHigh: 90
   onSusFearChange: 5
@@ -340,7 +340,7 @@ MonoBehaviour:
   currentFearDecayModifier: 0
   fearDecayDelay: 5
   timeBetweenFearDecay: 1
-  secUntilGiveUp: 2
+  secUntilGiveUp: 5
   rankCheckDelay: 10
   audioBlockedBy:
     serializedVersion: 2
@@ -403,6 +403,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76973a92d4c558c4bac67239acb0cfb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioSensor
+  linkedAI: {fileID: 0}
 --- !u!114 &185363893325411944
 MonoBehaviour:
   m_ObjectHideFlags: 0
