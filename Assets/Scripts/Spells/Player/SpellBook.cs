@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(SaveableEntity))]
@@ -111,7 +112,7 @@ public class SpellBook : MonoBehaviour, ISaveable
 
     #endregion
 
-    public virtual void CastSelectedSpell(Transform camTrans)
+    public virtual void CastSelectedSpell(Transform casterTrans)
     {
 
         if (preparedSpells[currentSpellIndex] == null)
@@ -135,8 +136,10 @@ public class SpellBook : MonoBehaviour, ISaveable
             return;
         }
 
-        //cast a ray from camera through center of screen and return the position in worldspace that it hits
-        Physics.Raycast(camTrans.position, camTrans.forward, out RaycastHit hit, maxTargetRange, spellCollisionLayers);
+        Vector3 playerToPoint = UIManager.Instance.targetPosition - casterTrans.position;
+
+        //cast a ray from the player's spell origin in the direction they are facing and return the position in worldspace that it hits
+        Physics.Raycast(casterTrans.position, /*casterTrans.forward*/ playerToPoint, out RaycastHit hit, maxTargetRange, spellCollisionLayers);
 
         if (hit.point == Vector3.zero)
         {

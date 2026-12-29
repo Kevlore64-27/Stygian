@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -13,26 +14,23 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    [SerializeField] float mousePosRad = 1;
+    [SerializeField] public Camera mainCamera;
+    public Vector3 targetPosition;
+    public LayerMask mouseTargetLayer;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-         
-    }
 
     // Update is called once per frame
     void Update()
     {
+        Ray ray = mainCamera.ScreenPointToRay(Mouse.current.position.value);
+        if (Physics.Raycast(ray, out RaycastHit hit, 100f, mouseTargetLayer))
+        {
+            targetPosition = hit.point;
+        }
     }
 
-    /*
     private void OnDrawGizmos()
     {
-        Vector2 mousePos = Mouse.current.position.ReadValue();
-        Vector3 drawPos = Camera.main.ScreenToWorldPoint(new Vector3(mousePos.x, PlayerController.Instance.transform.position.y, mousePos.y));
-        //Vector3 drawPos = new Vector3(Input.mousePosition.x, PlayerController.Instance.transform.position.y, Input.mousePosition.y);
-        Gizmos.DrawSphere(drawPos, mousePosRad);
+        Gizmos.DrawCube(targetPosition, new Vector3(0.5f,0.5f,0.5f));
     }
-    */
 }

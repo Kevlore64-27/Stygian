@@ -162,7 +162,7 @@ public class PlayerController : MonoBehaviour, ISaveable
             if (playerSpellBook.CheckCooldown())
                 return;
 
-            playerSpellBook.CastSelectedSpell(cam.transform);
+            playerSpellBook.CastSelectedSpell(gameObject.transform);
             playerInputHandler.CastTriggered = false;
         }
     }
