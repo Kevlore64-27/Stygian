@@ -157,17 +157,6 @@
                 },
                 {
                     "name": "",
-                    "id": "66ba0650-fa7d-40b4-93ed-60bc68ed9d8c",
-                    "path": "<Mouse>/delta",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Default",
-                    "action": "Rotation",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "f5daf571-e6f7-4f09-9b44-c9fe02bd314f",
                     "path": "<Gamepad>/rightStick",
                     "interactions": "",

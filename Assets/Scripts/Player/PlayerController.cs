@@ -19,10 +19,11 @@ public class PlayerController : MonoBehaviour, ISaveable
         }
     }
 
+
     [Header("References")]
     [SerializeField] public CharacterController characterController;
     [SerializeField] private Camera cam;
-    [SerializeField] private PlayerInputHandler playerInputHandler;
+    [SerializeField] public PlayerInputHandler playerInputHandler;
     [SerializeField] private TMP_Text hoverText;
     [SerializeField] private AudioDetectionSource playerDetectionSource;
     [SerializeField] public SpellBook playerSpellBook;
@@ -46,9 +47,9 @@ public class PlayerController : MonoBehaviour, ISaveable
     [SerializeField] private float walkSpeed = 3.0f;
     [SerializeField] private float sprintMultiplier = 1.5f;
 
-    [Header("Look Parameters")]
-    [SerializeField] private float mouseSensitivity = 0.1f;
-    [SerializeField] private float upDownLookRange = 80.0f;
+    [Header("Controller Look Parameters")]
+    [SerializeField] public bool twinStickMode = false;
+    [SerializeField] private float controllerSensitivity = 0.1f;
 
     [Header("Jump Parameters")]
     [SerializeField] private float jumpForce = 5.0f;
@@ -101,8 +102,10 @@ public class PlayerController : MonoBehaviour, ISaveable
     private Vector3 lastPos;
     private Coroutine footstepCoroutine;
 
-    private float mouseXRotation => playerInputHandler.RotationInput.x * mouseSensitivity;
-    private float mouseYRotation => playerInputHandler.RotationInput.y * mouseSensitivity;
+    //private float mouseXRotation => playerInputHandler.RotationInput.x * mouseSensitivity;
+    //private float mouseYRotation => playerInputHandler.RotationInput.y * mouseSensitivity;
+    public float controllerXmovement => playerInputHandler.RotationInput.x * controllerSensitivity;
+    public float controllerYmovement => playerInputHandler.RotationInput.y * controllerSensitivity;
 
     #region Initialization
 
@@ -119,7 +122,8 @@ public class PlayerController : MonoBehaviour, ISaveable
     }
     private void Start()
     {
-
+        if (instance == null)
+            instance = this;
         Initialize();
     }
 
@@ -336,8 +340,8 @@ public class PlayerController : MonoBehaviour, ISaveable
 
     private void ApplyVerticalRotation(float rotationAmount)
     {
-        verticalRotation = Mathf.Clamp(verticalRotation - rotationAmount, -upDownLookRange, upDownLookRange);
-        cam.transform.localRotation = Quaternion.Euler(verticalRotation, 0.0f, 0.0f);
+        //verticalRotation = Mathf.Clamp(verticalRotation - rotationAmount, -upDownLookRange, upDownLookRange);
+        //cam.transform.localRotation = Quaternion.Euler(verticalRotation, 0.0f, 0.0f);
     }
 
     private void HandleRotation()
@@ -345,10 +349,10 @@ public class PlayerController : MonoBehaviour, ISaveable
         if (!rotationLock)
         {
 
-            /*
-            ApplyHorizontalRotation(mouseXRotation);
-            ApplyVerticalRotation(mouseYRotation);
-            */
+            
+            //ApplyHorizontalRotation(mouseXRotation);
+            //ApplyVerticalRotation(mouseYRotation);
+            
         }
         else
         {
